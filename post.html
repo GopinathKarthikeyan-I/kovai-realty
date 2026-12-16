@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post Property Free — Kovai Realty</title>
+<meta name="description" content="Post your Coimbatore property for sale or rent free.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif:wght@600;800&family=Noto+Serif+Tamil:wght@600;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/config.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main class="container post-wrap">
+  <h1 data-i18n="post_title">Post your property — free</h1>
+  <p class="muted" data-i18n="post_sub"></p>
+
+  <div class="steps" id="steps">
+    <div data-n="1" data-i18n="step1"></div><div data-n="2" data-i18n="step2"></div><div data-n="3" data-i18n="step3"></div><div data-n="4" data-i18n="step4"></div><div data-n="5" data-i18n="step5"></div>
+  </div>
+
+  <form id="postForm" class="panel" novalidate>
+    <!-- Step 1 -->
+    <div class="step on" data-step="1">
+      <div class="form-row"><label data-i18n="i_am"></label><div class="chips" data-group="postedBy" data-type="radio">
+        <label class="chip"><input type="radio" name="postedBy" value="owner" hidden checked><span data-i18n="pb_owner"></span></label>
+        <label class="chip"><input type="radio" name="postedBy" value="dealer" hidden><span data-i18n="pb_dealer"></span></label>
+        <label class="chip"><input type="radio" name="postedBy" value="builder" hidden><span data-i18n="pb_builder"></span></label></div></div>
+      <div class="form-row"><label data-i18n="i_want_to"></label><div class="chips">
+        <label class="chip"><input type="radio" name="purpose" value="buy" hidden checked><span data-i18n="sell"></span></label>
+        <label class="chip"><input type="radio" name="purpose" value="rent" hidden><span data-i18n="rent_out"></span></label></div></div>
+      <div class="form-row"><label data-i18n="property_type"></label><div class="chips">
+        <label class="chip"><input type="radio" name="type" value="plot" hidden checked><span data-i18n="t_plot"></span></label>
+        <label class="chip"><input type="radio" name="type" value="house" hidden><span data-i18n="t_house"></span></label>
+        <label class="chip"><input type="radio" name="type" value="villa" hidden><span data-i18n="t_villa"></span></label>
+        <label class="chip"><input type="radio" name="type" value="apartment" hidden><span data-i18n="t_apartment"></span></label>
+        <label class="chip"><input type="radio" name="type" value="commercial" hidden><span data-i18n="t_commercial"></span></label>
+        <label class="chip"><input type="radio" name="type" value="farm" hidden><span data-i18n="t_farm"></span></label>
+        <label class="chip"><input type="radio" name="type" value="pg" hidden><span data-i18n="t_pg"></span></label></div></div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step" data-step="2">
+      <div class="form-row"><label><span data-i18n="locality"></span> *</label><select name="locality" required id="locSel"></select></div>
+      <div class="form-row"><label data-i18n="address"></label><input name="address" maxlength="120"></div>
+      <div class="form-row"><label data-i18n="project_name"></label><input name="project" maxlength="80"></div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step" data-step="3">
+      <div class="two">
+        <div class="form-row" data-show="home"><label data-i18n="bedrooms"></label><select name="bhk"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        <div class="form-row" data-show="home"><label data-i18n="baths"></label><select name="baths"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+        <div class="form-row" data-show="built"><label><span data-i18n="area_sqft"></span> *</label><input type="number" min="50" name="areaSqft" data-req="built"></div>
+        <div class="form-row" data-show="land"><label><span data-i18n="plot_cents"></span> *</label><input type="number" min="0.1" step="0.01" name="plotCents" data-req="land"><small class="muted" id="centHint"></small></div>
+        <div class="form-row"><label data-i18n="facing"></label><select name="facing"><option>N</option><option>E</option><option>S</option><option>W</option><option>NE</option><option>NW</option><option>SE</option><option>SW</option></select></div>
+        <div class="form-row"><label data-i18n="road_width"></label><input type="number" min="0" name="roadFt" value="30"></div>
+        <div class="form-row" data-show="sell"><label data-i18n="possession"></label><select name="status"><option value="ready" data-i18n="st_ready"></option><option value="under" data-i18n="st_under"></option><option value="new" data-i18n="st_new"></option></select></div>
+        <div class="form-row" data-show="built"><label data-i18n="furnishing"></label><select name="furnishing"><option value="unfurnished" data-i18n="f_unfurnished"></option><option value="semi" data-i18n="f_semi"></option><option value="full" data-i18n="f_full"></option></select></div>
+        <div class="form-row" data-show="landonly"><label data-i18n="soil"></label><select name="soil"><option value="red" data-i18n="soil_red"></option><option value="black" data-i18n="soil_black"></option><option value="mixed" data-i18n="soil_mixed"></option></select></div>
+      </div>
+      <div class="form-row"><label data-i18n="approval"></label><div class="chips">
+        <label class="chip"><input type="checkbox" name="approval" value="DTCP" hidden>DTCP</label>
+        <label class="chip"><input type="checkbox" name="approval" value="RERA" hidden>RERA</label></div></div>
+      <div class="form-row"><label data-i18n="water_source"></label><div class="chips">
+        <label class="chip"><input type="checkbox" name="water" value="siruvani" hidden><span data-i18n="w_siruvani"></span></label>
+        <label class="chip"><input type="checkbox" name="water" value="borewell" hidden><span data-i18n="w_borewell"></span></label>
+        <label class="chip"><input type="checkbox" name="water" value="corporation" hidden><span data-i18n="w_corporation"></span></label></div></div>
+      <div class="form-row"><label data-i18n="amenities"></label><div class="chips" id="amenChips"></div></div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step" data-step="4">
+      <div class="form-row"><label><span id="priceLbl" data-i18n="expected_price"></span> *</label><input type="number" min="1000" name="price" required><small class="muted" id="priceHint"></small></div>
+      <div class="form-row"><label data-i18n="add_photos"></label><input type="file" accept="image/*" multiple id="photoIn"><div class="photo-prev" id="photoPrev"></div></div>
+      <div class="form-row"><label data-i18n="describe"></label><textarea name="notes" maxlength="400" data-i18n-ph="describe_ph"></textarea></div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="step" data-step="5">
+      <div class="grid" id="preview" style="grid-template-columns:minmax(0,380px)"></div>
+    </div>
+
+    <p class="note" id="err" style="display:none;color:#b91c1c" data-i18n="required"></p>
+    <div class="step-nav">
+      <button type="button" class="btn ghost" id="backBtn" data-i18n="back">Back</button>
+      <button type="button" class="btn" id="nextBtn" data-i18n="next">Next</button>
+      <button type="submit" class="btn accent" id="submitBtn" style="display:none" data-i18n="submit">Post property</button>
+    </div>
+  </form>
+
+  <div class="panel" id="done" style="display:none;text-align:center">
+    <div style="font-size:44px">🎉</div>
+    <h2 data-i18n="posted_ok"></h2>
+    <p class="muted" data-i18n="posted_ok_sub"></p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" id="viewMine" data-i18n="view_listing">View listing</a><button class="btn ghost" type="button" id="again" data-i18n="post_another">Post another</button></div>
+  </div>
+
+  <div class="panel mine-list" id="mine">
+    <h2 data-i18n="my_listings"></h2>
+    <div id="mineRows"></div>
+  </div>
+</main>
+<script src="assets/js/post.js"></script>
+<footer id="site-footer"></footer>
+</body>
+</html>

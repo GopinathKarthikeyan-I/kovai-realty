@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kovai Realty — Property in Coimbatore: Buy, Rent, Plots</title>
+<meta name="description" content="Buy, sell and rent houses, villas, apartments and DTCP / RERA plots in Coimbatore (Kovai). Prices per cent, water source and approvals shown up front.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif:wght@600;800&family=Noto+Serif+Tamil:wght@600;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/config.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main>
+  <section class="hero">
+    <div class="container">
+      <h1 data-i18n="hero_title">Find your home in Kovai</h1>
+      <p data-i18n="hero_sub"></p>
+    </div>
+    <svg class="hills" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 110 L120 60 L220 95 L340 40 L470 100 L600 55 L720 90 L860 30 L990 95 L1120 50 L1250 85 L1360 45 L1440 70 L1440 160 L0 160Z" fill="var(--hill-1)" opacity=".55"/>
+      <path d="M0 130 L160 95 L300 125 L460 85 L620 120 L780 90 L940 128 L1100 92 L1260 122 L1440 96 L1440 160 L0 160Z" fill="var(--hill-2)" opacity=".7"/>
+      <path d="M0 160 L0 150 C 360 130, 1080 130, 1440 150 L1440 160Z" fill="var(--bg)"/>
+    </svg>
+  </section>
+
+  <div class="container">
+    <div class="search-box" id="searchBox">
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-tab="buy" data-i18n="tab_buy">Buy</button>
+        <button class="tab" data-tab="rent" data-i18n="tab_rent">Rent</button>
+        <button class="tab" data-tab="plots" data-i18n="tab_plots">Plots / Land</button>
+        <button class="tab" data-tab="new" data-i18n="tab_new">New Projects</button>
+        <button class="tab" data-tab="commercial" data-i18n="tab_commercial">Commercial</button>
+        <button class="tab" data-tab="pg" data-i18n="tab_pg">PG</button>
+        <button class="tab post" data-tab="post"><span data-i18n="tab_post">Post Property</span> <span class="free" data-i18n="free">FREE</span></button>
+      </div>
+      <form class="search-row" id="heroSearch" autocomplete="off">
+        <select id="hType" aria-label="Type"></select>
+        <div class="q">
+          <input id="hQ" type="text" data-i18n-ph="search_ph" aria-label="Search">
+          <div class="suggest" id="hSuggest"></div>
+        </div>
+        <select id="hBudget" aria-label="Budget"></select>
+        <button type="button" class="icon-btn" id="nearMe" title="Use my location">📍 <span data-i18n="near_me">Use my location</span></button>
+        <button class="btn" type="submit" data-i18n="search">Search</button>
+      </form>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><h2 data-i18n="explore_title"></h2></div>
+      <div class="tiles">
+        <a class="tile" href="search.html?purpose=buy"><div class="ic">🏠</div><span data-i18n="tile_buy"></span></a>
+        <a class="tile" href="search.html?purpose=rent"><div class="ic">🔑</div><span data-i18n="tile_rent"></span></a>
+        <a class="tile" href="search.html?purpose=buy&type=plot"><div class="ic">🗺️</div><span data-i18n="tile_plots"></span></a>
+        <a class="tile" href="post.html"><div class="ic">📣</div><span data-i18n="tile_sell"></span></a>
+        <a class="tile" href="search.html?purpose=buy&status=new"><div class="ic">🏗️</div><span data-i18n="tile_new"></span></a>
+        <a class="tile" href="search.html?purpose=rent&type=pg"><div class="ic">🛏️</div><span data-i18n="tile_pg"></span></a>
+        <a class="tile" href="search.html?purpose=buy&type=commercial"><div class="ic">🏢</div><span data-i18n="tile_comm_buy"></span></a>
+        <a class="tile" href="search.html?purpose=rent&type=commercial"><div class="ic">🏬</div><span data-i18n="tile_comm_lease"></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head">
+        <div><h2 data-i18n="featured_title"></h2><p data-i18n="featured_sub"></p></div>
+        <a class="btn ghost sm" href="search.html" data-i18n="view_all">View all</a>
+      </div>
+      <div class="grid" id="featured"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head">
+        <div><h2 data-i18n="popular_localities"></h2><p data-i18n="popular_sub"></p></div>
+        <a class="btn ghost sm" href="localities.html" data-i18n="view_all">View all</a>
+      </div>
+      <div class="loc-grid" id="popLocs"></div>
+      <p class="muted small" data-i18n="indicative"></p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head"><h2 data-i18n="why_title"></h2></div>
+      <div class="why">
+        <div><div class="ic">📏</div><h3 data-i18n="why1_t"></h3><p data-i18n="why1_d"></p></div>
+        <div><div class="ic">✅</div><h3 data-i18n="why2_t"></h3><p data-i18n="why2_d"></p></div>
+        <div><div class="ic">💧</div><h3 data-i18n="why3_t"></h3><p data-i18n="why3_d"></p></div>
+        <div><div class="ic">🤝</div><h3 data-i18n="why4_t"></h3><p data-i18n="why4_d"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head"><h2 data-i18n="budget_title"></h2></div>
+      <div class="budgets">
+        <a href="search.html?purpose=buy&max=3000000" data-i18n="b_under30"></a>
+        <a href="search.html?purpose=buy&min=3000000&max=6000000" data-i18n="b_30_60"></a>
+        <a href="search.html?purpose=buy&min=6000000&max=10000000" data-i18n="b_60_1cr"></a>
+        <a href="search.html?purpose=buy&min=10000000&max=20000000" data-i18n="b_1_2cr"></a>
+        <a href="search.html?purpose=buy&min=20000000" data-i18n="b_above2"></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head"><h2 data-i18n="tools_title"></h2></div>
+      <div class="tiles">
+        <a class="tile" href="tools.html#emi"><div class="ic">🧮</div><span data-i18n="menu_emi"></span></a>
+        <a class="tile" href="tools.html#area"><div class="ic">📐</div><span data-i18n="menu_area"></span></a>
+        <a class="tile" href="tools.html#reg"><div class="ic">📜</div><span data-i18n="menu_regcost"></span></a>
+        <a class="tile" href="localities.html"><div class="ic">📍</div><span data-i18n="menu_all_localities"></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="cta">
+        <div><h2 data-i18n="cta_title"></h2><p data-i18n="cta_sub"></p></div>
+        <a class="btn accent" href="post.html"><span data-i18n="post_free"></span> <span class="free" style="background:#fff" data-i18n="free"></span></a>
+      </div>
+      <p class="note" style="margin-top:18px" data-i18n="sample_note"></p>
+    </div>
+  </section>
+</main>
+<script src="assets/js/home.js"></script>
+<footer id="site-footer"></footer>
+</body>
+</html>

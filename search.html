@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Property in Coimbatore — Kovai Realty</title>
+<meta name="description" content="Search property for sale and rent in Coimbatore with filters for budget, cents, DTCP / RERA, water source and locality.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif:wght@600;800&family=Noto+Serif+Tamil:wght@600;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/config.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main>
+  <div class="page-top">
+    <div class="container">
+      <div class="crumbs"><a href="index.html">Home</a> › <span id="crumb"></span></div>
+      <form class="search-row" id="topSearch" style="padding:0" autocomplete="off">
+        <div class="q"><input id="sQ" type="text" data-i18n-ph="search_ph" aria-label="Search"></div>
+        <button class="btn" type="submit" data-i18n="search">Search</button>
+        <button class="btn ghost show-filters" type="button" id="openFilters">⚙ <span data-i18n="show_filters">Filters</span></button>
+      </form>
+    </div>
+  </div>
+  <div class="container search-layout">
+    <aside class="filters" id="filters"></aside>
+    <section>
+      <div class="results-bar">
+        <h1 id="resTitle"></h1>
+        <label class="muted small" for="sort" data-i18n="sort_by">Sort by</label>
+        <select id="sort">
+          <option value="rel" data-i18n="sort_relevance"></option>
+          <option value="new" data-i18n="sort_new"></option>
+          <option value="low" data-i18n="sort_low"></option>
+          <option value="high" data-i18n="sort_high"></option>
+          <option value="rate" data-i18n="sort_rate"></option>
+        </select>
+        <div class="view-toggle"><button id="vGrid" class="on" title="Grid">▦</button><button id="vList" title="List">☰</button></div>
+      </div>
+      <div class="quick" id="quick"></div>
+      <div id="resWrap"><div class="grid" id="results"></div></div>
+      <p class="note" style="margin-top:18px" data-i18n="sample_note"></p>
+    </section>
+  </div>
+</main>
+<script src="assets/js/search.js"></script>
+<footer id="site-footer"></footer>
+</body>
+</html>

@@ -1,0 +1,133 @@
+/* Property detail page */
+(function () {
+  const { t, money, num, esc } = KR;
+  const id = KR.qs("id");
+
+  function emi(P, rate, years) {
+    const r = rate / 12 / 100, n = years * 12;
+    return r ? P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1) : P / n;
+  }
+
+  function render() {
+    const root = document.getElementById("prop");
+    const l = KR.getListing(id);
+    if (!l) {
+      root.innerHTML = `<div class="empty" style="margin:40px 0"><div style="font-size:40px">🏚️</div><h2>${t("not_found")}</h2><a class="btn" href="search.html">${t("back_to_search")}</a></div>`;
+      return;
+    }
+    const loc = KR.loc(l.locality) || { lat: 11.0168, lng: 76.9558 };
+    const pt = { lat: l.lat || loc.lat, lng: l.lng || loc.lng };
+    const photos = (l.photos && l.photos.length) ? l.photos.map(src => `<img src="${src}" alt="">`) : [0, 1, 2, 3].map(i => KR.art(l.type, l.id + (i ? "-" + i : "")));
+    const isPlot = l.type === "plot" || l.type === "farm";
+    const forWhat = l.purpose === "rent" ? t("rent") : t("buy");
+    document.title = KR.title(l) + " — " + KR.L(SITE.brand);
+
+    const kv = [
+      [t("price"), money(l.price, l.purpose) + (l.purpose === "rent" ? t("per_month") : "")],
+      KR.rate(l) ? [t("price_rate"), KR.rate(l)] : null,
+      l.plotCents ? [t("plot_area"), num(l.plotCents) + " " + t("cents") + " · " + num(Math.round(l.plotCents * KR.CENT)) + " " + t("sqft") + " · " + num(Math.round(l.plotCents * KR.CENT / KR.SQM)) + " " + t("sqm")] : null,
+      l.areaSqft && !isPlot ? [t("built_up"), num(l.areaSqft) + " " + t("sqft")] : null,
+      l.bhk ? [t("bedrooms"), l.bhk + " " + t("bhk") + (l.baths ? " · " + l.baths + " " + t("baths") : "")] : null,
+      l.facing ? [t("facing"), l.facing] : null,
+      [t("status"), t("st_" + (l.status || "ready"))],
+      l.furnishing && !isPlot ? [t("furnishing"), t("f_" + l.furnishing)] : null,
+      l.soil ? [t("soil"), t("soil_" + l.soil)] : null,
+      [t("posted_by"), t("pb_" + l.postedBy) + " · " + (l.days ? l.days + t("days_ago") : t("today"))],
+      l.project ? [t("project"), esc(l.project)] : null
+    ].filter(Boolean);
+
+    const ap = l.approval || [], w = l.water || [], am = l.amenities || [];
+    const check = (ok, label) => `<div><span class="tick ${ok ? "" : "no"}">${ok ? "✓" : "–"}</span>${label}</div>`;
+    const checks = [
+      check(ap.includes("DTCP"), "DTCP"), check(ap.includes("RERA"), "RERA"),
+      check(w.includes("siruvani"), t("w_siruvani")), check(w.includes("borewell"), t("w_borewell")), check(w.includes("corporation"), t("w_corporation")),
+      check(!!l.roadFt, t("road_width") + (l.roadFt ? ": " + l.roadFt + " ft" : "")),
+      check(am.includes("vastu"), t("a_vastu")), check(am.includes("ebline"), t("a_ebline")), check(am.includes("compound"), t("a_compound"))
+    ].join("");
+    const amenHtml = am.filter(a => !["vastu", "ebline", "compound"].includes(a)).map(a => `<span class="chip">${t("a_" + a)}</span>`).join(" ");
+
+    const itp = LANDMARKS.itparks.map(p => ({ p, d: KR.km(pt, p) })).sort((a, b) => a.d - b.d)[0];
+    const loanDefault = Math.round(l.price * 0.8);
+    const isShort = KR.shortlist().includes(l.id);
+    const similar = KR.allListings().filter(x => x.id !== l.id && x.purpose === l.purpose && (x.type === l.type || x.locality === l.locality)).slice(0, 3);
+    const bbox = [pt.lng - 0.012, pt.lat - 0.007, pt.lng + 0.012, pt.lat + 0.007].join(",");
+    const waText = encodeURIComponent((KR.lang === "ta" ? "வணக்கம், இந்தச் சொத்து பற்றி அறிய விரும்புகிறேன்: " : "Hi, I'm interested in this property: ") + KR.title(l) + " (" + l.id + ")");
+
+    root.innerHTML = `
+      <div class="crumbs" style="margin-top:16px"><a href="index.html">Home</a> › <a href="search.html?purpose=${l.purpose}">${forWhat}</a> › <a href="search.html?purpose=${l.purpose}&locality=${l.locality}">${KR.locName(l.locality)}</a> › ${l.id}</div>
+      <div class="prop-layout">
+        <div>
+          <div class="gallery" id="gal">${photos[0]}</div>
+          <div class="thumbs">${photos.map((p, i) => `<button type="button" class="${i === 0 ? "on" : ""}" data-i="${i}">${p}</button>`).join("")}</div>
+          <div class="prop-head">
+            <div class="badges" style="position:static;margin-top:16px">${l.mine ? `<span class="badge mine">${t("your_listing")}</span>` : ""}${l.featured ? `<span class="badge feat">${t("featured")}</span>` : ""}${ap.map(a => `<span class="badge">${a}</span>`).join("")}${l.verified ? `<span class="badge ok">✓ ${t("verified")}</span>` : ""}</div>
+            <h1>${KR.title(l)}</h1>
+            <div class="muted">${l.project ? esc(l.project) + " · " : ""}${l.address ? esc(l.address) + ", " : ""}${KR.locName(l.locality)}, ${KR.lang === "ta" ? "கோயம்புத்தூர்" : "Coimbatore"}</div>
+            <div style="display:flex;align-items:baseline;gap:12px;margin-top:8px;flex-wrap:wrap"><span class="prop-price">${money(l.price, l.purpose)}${l.purpose === "rent" ? `<small class="muted" style="font-size:15px">${t("per_month")}</small>` : ""}</span><span class="muted">${KR.rate(l)}</span></div>
+          </div>
+          <div class="panel"><h2>${t("overview")}</h2><div class="kv">${kv.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join("")}</div></div>
+          <div class="panel"><h2>${t("kovai_checks")}</h2><div class="checks">${checks}</div>${amenHtml ? `<h3 style="font-size:15px;margin-top:18px">${t("amenities")}</h3><div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">${amenHtml}</div>` : ""}</div>
+          <div class="panel"><h2>${t("description")}</h2><p style="margin:0">${esc(KR.describe(l))}</p></div>
+          <div class="panel"><h2>${t("location")}</h2>
+            <iframe class="map" loading="lazy" title="map" src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${pt.lat},${pt.lng}"></iframe>
+            <h3 style="font-size:15px;margin:16px 0 8px">${t("nearby")}</h3>
+            <div class="kv">
+              <div><small>✈️ ${t("airport")}</small><b>~${KR.km(pt, LANDMARKS.airport)} ${t("km")}</b></div>
+              <div><small>🚆 ${t("railway")}</small><b>~${KR.km(pt, LANDMARKS.railway)} ${t("km")}</b></div>
+              <div><small>💻 ${t("itpark")} (${itp.p.name})</small><b>~${itp.d} ${t("km")}</b></div>
+            </div>
+            <p class="muted small" style="margin:10px 0 0">${KR.L(loc.conn || {})}</p>
+          </div>
+          ${l.purpose === "buy" ? `<div class="panel" id="emiPanel"><h2>${t("emi_for_this")}</h2>
+            <div class="two"><div class="form-row"><label>${t("loan_amount")}</label><input type="number" id="eP" value="${loanDefault}"></div>
+            <div class="form-row"><label>${t("interest")}</label><input type="number" step="0.05" id="eR" value="8.5"></div></div>
+            <div class="form-row"><label>${t("tenure")}: <b id="eNv">20</b></label><input type="range" min="1" max="30" value="20" id="eN"></div>
+            <div class="result"><span class="muted small">${t("monthly_emi")}</span><span class="big" id="eOut"></span></div></div>` : ""}
+        </div>
+        <aside class="side">
+          <div class="panel" id="contact">
+            <h2>${t("contact_owner")}</h2>
+            <p class="muted small" style="margin-top:-4px">${t("pb_" + l.postedBy)}${l.project ? " · " + esc(l.project) : ""}</p>
+            <div style="display:flex;gap:8px;margin-bottom:14px">
+              <button class="btn ghost" type="button" id="showNum" style="flex:1;justify-content:center">📞 ${t("view_number")}</button>
+              <a class="btn" style="flex:1;justify-content:center;background:#16a34a" target="_blank" rel="noopener" href="https://wa.me/${SITE.whatsapp}?text=${waText}">${t("whatsapp")}</a>
+            </div>
+            <form id="enq">
+              <div class="form-row"><label>${t("your_name")}</label><input required></div>
+              <div class="form-row"><label>${t("your_phone")}</label><input required type="tel" pattern="[0-9+ ]{10,15}"></div>
+              <button class="btn block" type="submit">${t("send_enquiry")}</button>
+            </form>
+          </div>
+          <div class="panel">
+            <button class="btn ghost block" type="button" id="shortBtn">♥ ${isShort ? t("shortlisted") : t("shortlist")}</button>
+            <p class="note" style="margin:12px 0 0">${t("sample_note")}</p>
+          </div>
+        </aside>
+      </div>
+      ${similar.length ? `<section style="padding-bottom:40px"><div class="section-head"><h2>${t("similar")}</h2></div><div class="grid">${similar.map(KR.card).join("")}</div></section>` : ""}`;
+
+    root.querySelectorAll(".thumbs button").forEach(b => b.onclick = () => {
+      document.getElementById("gal").innerHTML = photos[Number(b.dataset.i)];
+      root.querySelectorAll(".thumbs button").forEach(x => x.classList.toggle("on", x === b));
+    });
+    document.getElementById("showNum").onclick = (e) => { e.currentTarget.textContent = "📞 " + SITE.phone; KR.toast(t("sample_note")); };
+    document.getElementById("enq").onsubmit = (e) => { e.preventDefault(); KR.toast(t("enquiry_demo")); e.target.reset(); };
+    document.getElementById("shortBtn").onclick = (e) => {
+      const s = KR.shortlist(), i = s.indexOf(l.id);
+      if (i >= 0) s.splice(i, 1); else s.push(l.id);
+      KR.store.set("kr_shortlist", s);
+      e.currentTarget.textContent = "♥ " + (i < 0 ? t("shortlisted") : t("shortlist"));
+    };
+    if (l.purpose === "buy") {
+      const calc = () => {
+        const P = Number(document.getElementById("eP").value) || 0, R = Number(document.getElementById("eR").value) || 0, N = Number(document.getElementById("eN").value);
+        document.getElementById("eNv").textContent = N;
+        document.getElementById("eOut").textContent = "₹" + num(Math.round(emi(P, R, N))) + t("per_month");
+      };
+      ["eP", "eR", "eN"].forEach(i => document.getElementById(i).oninput = calc); calc();
+    }
+    if (location.hash === "#contact") setTimeout(() => document.getElementById("contact").scrollIntoView({ block: "center" }), 50);
+  }
+  window.onLangChange = render;
+  document.addEventListener("DOMContentLoaded", render);
+})();

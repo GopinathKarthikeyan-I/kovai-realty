@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMI, Area Converter, Registration Cost — Kovai Realty</title>
+<meta name="description" content="EMI calculator, cents to sq.ft converter and Tamil Nadu registration cost estimate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif:wght@600;800&family=Noto+Serif+Tamil:wght@600;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/config.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main class="container" style="padding-top:26px">
+  <h1 data-i18n="tools_title"></h1>
+  <p class="muted" data-i18n="tools_page_sub"></p>
+  <div class="tools-grid">
+    <section class="panel" id="emi" style="margin:0">
+      <h2 data-i18n="emi_calc"></h2>
+      <div class="form-row"><label data-i18n="loan_amount"></label><input type="number" id="P" value="4000000" min="0" step="50000"></div>
+      <div class="form-row"><label><span data-i18n="interest"></span>: <b id="Rv"></b></label><input type="range" id="R" min="6" max="15" step="0.05" value="8.5"></div>
+      <div class="form-row"><label><span data-i18n="tenure"></span>: <b id="Nv"></b></label><input type="range" id="N" min="1" max="30" value="20"></div>
+      <div class="result">
+        <span class="muted small" data-i18n="monthly_emi"></span><span class="big" id="emiOut"></span>
+        <div class="line"><span data-i18n="total_interest"></span><b id="intOut"></b></div>
+        <div class="line"><span data-i18n="total_payment"></span><b id="totOut"></b></div>
+      </div>
+    </section>
+
+    <section class="panel" id="area" style="margin:0">
+      <h2 data-i18n="area_conv"></h2>
+      <p class="muted small" data-i18n="area_conv_sub"></p>
+      <div class="conv" id="conv"></div>
+    </section>
+
+    <section class="panel" id="reg" style="margin:0">
+      <h2 data-i18n="reg_cost"></h2>
+      <div class="form-row"><label data-i18n="property_value"></label><input type="number" id="V" value="5000000" min="0" step="50000"></div>
+      <div class="two">
+        <div class="form-row"><label data-i18n="stamp_duty"></label><input type="number" id="SD" step="0.1"></div>
+        <div class="form-row"><label data-i18n="reg_fee"></label><input type="number" id="RF" step="0.1"></div>
+      </div>
+      <div class="result">
+        <div class="line"><span data-i18n="stamp_duty"></span><b id="sdOut"></b></div>
+        <div class="line"><span data-i18n="reg_fee"></span><b id="rfOut"></b></div>
+        <span class="muted small" data-i18n="total_cost"></span><span class="big" id="regOut"></span>
+      </div>
+      <p class="note" style="margin:12px 0 0" data-i18n="reg_note"></p>
+    </section>
+  </div>
+</main>
+<script src="assets/js/tools.js"></script>
+<footer id="site-footer"></footer>
+</body>
+</html>
