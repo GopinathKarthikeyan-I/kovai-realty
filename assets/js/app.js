@@ -72,6 +72,7 @@
   function getListing(id) { return allListings().find(l => l.id === id); }
 
   function title(l) {
+    if (l.heading) return l.heading;
     const type = t("t_" + l.type);
     const bhk = l.bhk ? l.bhk + " " + t("bhk") + " " : "";
     return lang === "ta"
@@ -211,11 +212,12 @@
         ${dd("nav_builders", [["post.html?as=builder", "menu_builder_post"], ["search.html?postedBy=builder", "menu_new_projects"]])}
         <a class="nav-link" href="localities.html">${t("nav_localities")}</a>
         ${dd("nav_tools", [["tools.html#emi", "menu_emi"], ["tools.html#area", "menu_area"], ["tools.html#reg", "menu_regcost"]])}
+        <a class="nav-link" href="premium.html">👑 ${t("nav_premium")}</a>
       </nav>
       <div class="hdr-right">
         <div class="themes" title="${t("theme")}">${THEMES.map(x => `<button type="button" class="theme-dot ${x.id === theme ? "on" : ""}" data-theme="${x.id}" title="${L(x.name)}" style="--a:${x.sw[0]};--b:${x.sw[1]}"></button>`).join("")}</div>
         <div class="langs"><button type="button" data-lang="en" class="${lang === "en" ? "on" : ""}">EN</button><button type="button" data-lang="ta" class="${lang === "ta" ? "on" : ""}">தமிழ்</button></div>
-        <button type="button" class="link login-btn">${t("login")}</button>
+        <button type="button" class="link login-btn" title="${t("login")}">👤 <span class="lbl">${t("login")}</span></button>
         <a class="btn post-btn" href="post.html">${t("post_free")} <span class="free">${t("free")}</span></a>
       </div>
     </div>`;
@@ -242,7 +244,7 @@
         <p>${t("footer_about")}</p><p class="muted small">${t("sample_note")}</p></div>
       <div><h4>${t("footer_explore")}</h4><a href="search.html?purpose=buy">${t("menu_buy_homes")}</a><a href="search.html?purpose=buy&type=plot">${t("menu_buy_plots")}</a><a href="search.html?purpose=rent">${t("menu_rent_homes")}</a><a href="post.html">${t("menu_post")}</a><a href="tools.html">${t("nav_tools")}</a></div>
       <div><h4>${t("localities")}</h4>${locs}</div>
-      <div><h4>${t("footer_company")}</h4><a href="#" data-soon>${t("about")}</a><a href="mailto:${S.email}">${t("contact_us")}</a><a href="#" data-soon>${t("terms")}</a><a href="#" data-soon>${t("privacy")}</a>
+      <div><h4>${t("footer_company")}</h4><a href="premium.html">${t("nav_premium")}</a><a href="#" data-soon>${t("about")}</a><a href="mailto:${S.email}">${t("contact_us")}</a><a href="#" data-soon>${t("terms")}</a><a href="#" data-soon>${t("privacy")}</a>
         <p class="muted small">📞 ${S.phone}</p></div>
     </div>
     <div class="container ftr-bottom"><span>© ${new Date().getFullYear()} ${L(S.brand)}. ${t("rights")}</span><span>${t("phase_note")}</span></div>`;

@@ -2,12 +2,11 @@
    SITE CONFIG — change the brand here, and it updates everywhere.
    ========================================================= */
 window.SITE = {
-  // Placeholder brand until the final name is chosen
-  brand:   { en: "Kovai Realty", ta: "கோவை ரியல்டி" },
-  shortLogo: "KR",                         // letters shown in the logo badge
+  brand:   { en: "Kovai Home Connect", ta: "கோவை ஹோம் கனெக்ட்" },
+  shortLogo: "KH",                         // letters shown in the logo badge
   tagline: {
-    en: "Coimbatore's own property portal",
-    ta: "கோயம்புத்தூரின் சொந்த சொத்து தளம்"
+    en: "Coimbatore's direct property portal",
+    ta: "கோயம்புத்தூரின் நேரடி சொத்து தளம்"
   },
   // Sample contact details (dummy) — replace before going live
   phone:    "+91 90000 00000",
@@ -21,5 +20,8 @@ window.SITE = {
 
   // Tamil Nadu registration cost defaults (estimate only — verify current rates)
   stampDutyPct:   7,
-  registrationPct: 2
+  registrationPct: 2,
+
+  // Plans (Premium page). Free users get the first two poster templates.
+  plans: { freePosts: 2, freeTemplates: 2, premiumPrice: 499 }
 };

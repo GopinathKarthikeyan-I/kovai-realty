@@ -68,6 +68,12 @@
           <div class="panel"><h2>${t("overview")}</h2><div class="kv">${kv.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join("")}</div></div>
           <div class="panel"><h2>${t("kovai_checks")}</h2><div class="checks">${checks}</div>${amenHtml ? `<h3 style="font-size:15px;margin-top:18px">${t("amenities")}</h3><div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">${amenHtml}</div>` : ""}</div>
           <div class="panel"><h2>${t("description")}</h2><p style="margin:0">${esc(KR.describe(l))}</p></div>
+          <div class="panel" id="poster"><h2>📲 ${t("poster")}</h2><p class="muted" style="margin-top:-4px">${t("poster_sub")}</p>
+            <div class="poster-wrap"><canvas id="posterCanvas"></canvas>
+              <div><div class="tpl-list">${POSTER.TEMPLATES.map(tp => `<label class="chip ${tp.id === (l.template || "classic") ? "on" : ""}"><input type="radio" name="ptpl" value="${tp.id}" hidden ${tp.id === (l.template || "classic") ? "checked" : ""}>${t(tp.key)}${tp.premium ? " 👑" : ""}</label>`).join("")}</div>
+              <button class="btn block" type="button" id="dlPoster" style="margin-top:14px">⬇ ${t("download_poster")} / ${t("share_poster")}</button>
+              <p class="muted small">👑 = ${t("premium_badge")} · <a href="premium.html">${t("plans_title")}</a></p></div></div>
+          </div>
           <div class="panel"><h2>${t("location")}</h2>
             <iframe class="map" loading="lazy" title="map" src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${pt.lat},${pt.lng}"></iframe>
             <h3 style="font-size:15px;margin:16px 0 8px">${t("nearby")}</h3>
@@ -88,10 +94,11 @@
           <div class="panel" id="contact">
             <h2>${t("contact_owner")}</h2>
             <p class="muted small" style="margin-top:-4px">${t("pb_" + l.postedBy)}${l.project ? " · " + esc(l.project) : ""}</p>
-            <div style="display:flex;gap:8px;margin-bottom:14px">
-              <button class="btn ghost" type="button" id="showNum" style="flex:1;justify-content:center">📞 ${t("view_number")}</button>
-              <a class="btn" style="flex:1;justify-content:center;background:#16a34a" target="_blank" rel="noopener" href="https://wa.me/${SITE.whatsapp}?text=${waText}">${t("whatsapp")}</a>
+            <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+              <button class="btn ghost" type="button" id="showNum" style="flex:1;justify-content:center">📞 ${l.ownerWa ? t("show_wa") : t("view_number")}</button>
+              <a class="btn" style="flex:1;justify-content:center;background:#16a34a" target="_blank" rel="noopener" href="https://wa.me/${l.ownerWa ? "91" + l.ownerWa : SITE.whatsapp}?text=${waText}">💬 ${t("chat_owner")}</a>
             </div>
+            <p class="muted small" style="margin:0 0 14px">🔒 ${t("number_protected")}</p>
             <form id="enq">
               <div class="form-row"><label>${t("your_name")}</label><input required></div>
               <div class="form-row"><label>${t("your_phone")}</label><input required type="tel" pattern="[0-9+ ]{10,15}"></div>
@@ -110,7 +117,18 @@
       document.getElementById("gal").innerHTML = photos[Number(b.dataset.i)];
       root.querySelectorAll(".thumbs button").forEach(x => x.classList.toggle("on", x === b));
     });
-    document.getElementById("showNum").onclick = (e) => { e.currentTarget.textContent = "📞 " + SITE.phone; KR.toast(t("sample_note")); };
+    document.getElementById("showNum").onclick = (e) => {
+      if (l.ownerWa) { e.currentTarget.textContent = "📞 +91 " + l.ownerWa.replace(/(\d{5})(\d{5})/, "$1 $2"); return; }
+      e.currentTarget.textContent = "📞 " + SITE.phone; KR.toast(t("sample_note"));
+    };
+    const pc = document.getElementById("posterCanvas");
+    const curTpl = () => (root.querySelector("input[name=ptpl]:checked") || {}).value || "classic";
+    POSTER.draw(pc, l, curTpl());
+    root.querySelectorAll("input[name=ptpl]").forEach(r => r.onchange = () => {
+      root.querySelectorAll(".tpl-list label").forEach(c => c.classList.toggle("on", c.querySelector("input").checked));
+      POSTER.draw(pc, l, curTpl());
+    });
+    document.getElementById("dlPoster").onclick = () => POSTER.download(l, curTpl());
     document.getElementById("enq").onsubmit = (e) => { e.preventDefault(); KR.toast(t("enquiry_demo")); e.target.reset(); };
     document.getElementById("shortBtn").onclick = (e) => {
       const s = KR.shortlist(), i = s.indexOf(l.id);
@@ -126,7 +144,7 @@
       };
       ["eP", "eR", "eN"].forEach(i => document.getElementById(i).oninput = calc); calc();
     }
-    if (location.hash === "#contact") setTimeout(() => document.getElementById("contact").scrollIntoView({ block: "center" }), 50);
+    if (location.hash === "#contact" || location.hash === "#poster") setTimeout(() => document.getElementById(location.hash.slice(1)).scrollIntoView({ block: "center" }), 50);
   }
   window.onLangChange = render;
   document.addEventListener("DOMContentLoaded", render);

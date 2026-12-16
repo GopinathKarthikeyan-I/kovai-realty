@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kovai Realty — Property in Coimbatore: Buy, Rent, Plots</title>
+<title>Kovai Home Connect — Coimbatore's Direct Property Portal</title>
 <meta name="description" content="Buy, sell and rent houses, villas, apartments and DTCP / RERA plots in Coimbatore (Kovai). Prices per cent, water source and approvals shown up front.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,8 @@
 <main>
   <section class="hero">
     <div class="container">
-      <h1 data-i18n="hero_title">Find your home in Kovai</h1>
+      <p class="eyebrow" data-i18n="hero_eyebrow"></p>
+      <h1 data-i18n="hero_title"></h1>
       <p data-i18n="hero_sub"></p>
     </div>
     <svg class="hills" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
@@ -54,6 +55,20 @@
     </div>
   </div>
 
+  <section class="container stats">
+    <div><b>0%</b><span data-i18n="stat_brokerage"></span></div>
+    <div><b id="locCount">20</b><span data-i18n="stat_localities"></span></div>
+    <div><b data-i18n="stat_direct_v"></b><span data-i18n="stat_direct"></span></div>
+  </section>
+
+  <section class="section" style="padding-bottom:0">
+    <div class="container values">
+      <div><div class="ic">🏠</div><small data-i18n="v_buy_k"></small><h3 data-i18n="v_buy_t"></h3><p data-i18n="v_buy_d"></p></div>
+      <div><div class="ic">📷</div><small data-i18n="v_sell_k"></small><h3 data-i18n="v_sell_t"></h3><p data-i18n="v_sell_d"></p></div>
+      <div><div class="ic">💧</div><small data-i18n="v_local_k"></small><h3 data-i18n="v_local_t"></h3><p data-i18n="v_local_d"></p></div>
+    </div>
+  </section>
+
   <section class="section">
     <div class="container">
       <div class="section-head"><h2 data-i18n="explore_title"></h2></div>
@@ -82,6 +97,18 @@
 
   <section class="section" style="padding-top:0">
     <div class="container">
+      <div class="section-head"><div><h2 data-i18n="hoods_title"></h2><p data-i18n="hoods_sub"></p></div></div>
+      <div class="hoods">
+        <a class="hood" href="search.html?purpose=buy&locality=rs-puram,race-course"><div class="hood-art h1"></div><h3 data-i18n="hood1_t"></h3><p data-i18n="hood1_d"></p></a>
+        <a class="hood" href="search.html?purpose=buy&locality=saravanampatti,kalapatti"><div class="hood-art h2"></div><h3 data-i18n="hood2_t"></h3><p data-i18n="hood2_d"></p></a>
+        <a class="hood" href="search.html?purpose=buy&locality=vadavalli,marudhamalai-road"><div class="hood-art h3"></div><h3 data-i18n="hood3_t"></h3><p data-i18n="hood3_d"></p></a>
+        <a class="hood" href="search.html?purpose=buy&locality=avinashi-road,neelambur"><div class="hood-art h4"></div><h3 data-i18n="hood4_t"></h3><p data-i18n="hood4_d"></p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
       <div class="section-head">
         <div><h2 data-i18n="popular_localities"></h2><p data-i18n="popular_sub"></p></div>
         <a class="btn ghost sm" href="localities.html" data-i18n="view_all">View all</a>
@@ -93,12 +120,12 @@
 
   <section class="section" style="padding-top:0">
     <div class="container">
-      <div class="section-head"><h2 data-i18n="why_title"></h2></div>
+      <div class="section-head"><h2 data-i18n="trust_title"></h2></div>
       <div class="why">
+        <div><div class="ic">🔕</div><h3 data-i18n="trust1_t"></h3><p data-i18n="trust1_d"></p></div>
+        <div><div class="ic">📸</div><h3 data-i18n="trust2_t"></h3><p data-i18n="trust2_d"></p></div>
         <div><div class="ic">📏</div><h3 data-i18n="why1_t"></h3><p data-i18n="why1_d"></p></div>
         <div><div class="ic">✅</div><h3 data-i18n="why2_t"></h3><p data-i18n="why2_d"></p></div>
-        <div><div class="ic">💧</div><h3 data-i18n="why3_t"></h3><p data-i18n="why3_d"></p></div>
-        <div><div class="ic">🤝</div><h3 data-i18n="why4_t"></h3><p data-i18n="why4_d"></p></div>
       </div>
     </div>
   </section>
@@ -131,8 +158,8 @@
   <section class="section" style="padding-top:0">
     <div class="container">
       <div class="cta">
-        <div><h2 data-i18n="cta_title"></h2><p data-i18n="cta_sub"></p></div>
-        <a class="btn accent" href="post.html"><span data-i18n="post_free"></span> <span class="free" style="background:#fff" data-i18n="free"></span></a>
+        <div style="max-width:720px"><h2 data-i18n="seller_title"></h2><p data-i18n="seller_sub"></p></div>
+        <a class="btn accent" href="post.html" data-i18n="seller_btn"></a>
       </div>
       <p class="note" style="margin-top:18px" data-i18n="sample_note"></p>
     </div>

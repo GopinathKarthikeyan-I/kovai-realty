@@ -3,14 +3,25 @@
   const { t } = KR;
   const form = document.getElementById("postForm");
   const AMEN = ["gated", "parking", "power", "lift", "park", "security", "club", "vastu", "compound", "ebline"];
-  let step = 1, photos = [];
+  let step = 1;
+  const photoSets = new Map(); // file input -> array of resized data URLs
+  const photosOf = (frm) => photoSets.get(frm.querySelector(".photoIn")) || [];
+  const cleanWa = (v) => { let d = String(v || "").replace(/\D/g, ""); if (d.length === 12 && d.startsWith("91")) d = d.slice(2); if (d.length === 11 && d.startsWith("0")) d = d.slice(1); return /^[6-9]\d{9}$/.test(d) ? d : ""; };
 
   if (KR.qs("as") === "builder") form.querySelector('input[name=postedBy][value=builder]').checked = true;
 
   function fillDynamic() {
-    const sel = document.getElementById("locSel"), cur = sel.value;
-    sel.innerHTML = `<option value="">${t("select_locality")}</option>` + LOCALITIES.map(l => `<option value="${l.id}">${KR.locName(l.id)}</option>`).join("");
-    sel.value = cur;
+    document.querySelectorAll(".locSelect").forEach(sel => {
+      const cur = sel.value;
+      sel.innerHTML = `<option value="">${t("select_locality")}</option>` + LOCALITIES.slice().sort((a, b) => a.en.localeCompare(b.en)).map(l => `<option value="${l.id}">${KR.locName(l.id)}</option>`).join("");
+      sel.value = cur;
+    });
+    const qt = document.getElementById("qType"), qcur = qt.value || "house";
+    qt.innerHTML = QTYPES.map(v => `<option value="${v}">${t("t_" + v)}</option>`).join(""); qt.value = qcur;
+    document.querySelectorAll(".tpl-pick").forEach(el => {
+      const cur = (el.querySelector("input:checked") || {}).value || "classic";
+      POSTER.picker(el, cur);
+    });
     const amen = document.getElementById("amenChips");
     const checked = [...amen.querySelectorAll("input:checked")].map(i => i.value);
     amen.innerHTML = AMEN.map(a => `<label class="chip"><input type="checkbox" name="amenities" value="${a}" hidden ${checked.includes(a) ? "checked" : ""}>${t("a_" + a)}</label>`).join("");
@@ -53,6 +64,7 @@
       if (el.dataset.req === "built" && (type === "plot" || type === "farm")) continue;
       if (el.dataset.req === "land" && !["plot", "farm", "house", "villa"].includes(type)) continue;
       if (!el.value) { el.focus(); return false; }
+      if (el.name === "wa" && !cleanWa(el.value)) { el.focus(); return false; }
     }
     return true;
   }
@@ -64,7 +76,8 @@
       purpose: val("purpose"), type, postedBy: val("postedBy"), locality: val("locality"),
       address: val("address").trim(), project: val("project").trim(), price: Number(val("price")),
       facing: val("facing"), roadFt: Number(val("roadFt")) || 0, approval: vals("approval"), water: vals("water"),
-      amenities: vals("amenities"), notes: val("notes").trim(), days: 0, verified: false, photos
+      amenities: vals("amenities"), notes: val("notes").trim(), days: 0, verified: false, photos: photosOf(form),
+      ownerWa: cleanWa(val("wa")), template: (form.querySelector("input[name=tpl]:checked") || {}).value || "classic"
     };
     if (["house", "villa", "apartment"].includes(type)) { l.bhk = Number(val("bhk")); l.baths = Number(val("baths")); }
     if (type !== "plot" && type !== "farm") { l.areaSqft = Number(val("areaSqft")); l.furnishing = val("furnishing"); }
@@ -93,13 +106,16 @@
   document.getElementById("backBtn").onclick = () => go(Math.max(1, step - 1));
 
   // Photos: shrink to ~640px JPEG so they fit in browser storage
-  document.getElementById("photoIn").addEventListener("change", async (e) => {
-    const files = [...e.target.files].slice(0, 8 - photos.length);
-    for (const f of files) {
-      try { photos.push(await shrink(f)); } catch (err) { /* skip unreadable file */ }
-    }
-    document.getElementById("photoPrev").innerHTML = photos.map(p => `<img src="${p}" alt="">`).join("");
-    e.target.value = "";
+  document.querySelectorAll(".photoIn").forEach(inp => {
+    photoSets.set(inp, []);
+    inp.addEventListener("change", async (e) => {
+      const arr = photoSets.get(inp), max = Number(inp.dataset.max) || 8;
+      for (const f of [...e.target.files].slice(0, max - arr.length)) {
+        try { arr.push(await shrink(f)); } catch (err) { /* skip unreadable file */ }
+      }
+      inp.parentElement.querySelector(".photo-prev").innerHTML = arr.map(p => `<img src="${p}" alt="">`).join("");
+      e.target.value = "";
+    });
   });
   function shrink(file) {
     return new Promise((res, rej) => {
@@ -114,24 +130,84 @@
     });
   }
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const l = build();
+  function save(l) {
     const mine = KR.myListings(); mine.unshift(l);
     KR.saveMyListings(mine);
     if (!KR.myListings().some(x => x.id === l.id)) { // storage full: keep the listing without photos
       l.photos = []; mine[0] = l; KR.saveMyListings(mine);
     }
     form.style.display = "none"; document.getElementById("steps").style.display = "none";
+    document.getElementById("quickForm").style.display = "none"; document.getElementById("modeToggle").style.display = "none";
     document.getElementById("done").style.display = "block";
-    document.getElementById("viewMine").href = "property.html?id=" + l.id;
-    renderMine();
+    document.getElementById("viewMine").href = "property.html?id=" + l.id + "#poster";
+    renderMine(); limitNote();
+  }
+  form.addEventListener("submit", (e) => { e.preventDefault(); save(build()); });
+
+  // ---------- Quick post ----------
+  const qf = document.getElementById("quickForm");
+  const qv = (n) => qf.elements[n].value;
+  const QTYPES = ["house", "villa", "apartment", "plot", "commercial", "farm", "pg"];
+  function quickRules() {
+    const type = qv("qType"), purpose = (qf.querySelector("input[name=qPurpose]:checked") || {}).value;
+    const size = qf.elements.qSize;
+    let lbl;
+    if (type === "plot" || type === "farm") { lbl = t("plot_cents"); size.step = "0.01"; }
+    else if (type === "commercial" || type === "pg") { lbl = t("area_sqft"); size.step = "1"; }
+    else { lbl = t("bedrooms") + " (" + t("bhk") + ")"; size.step = "1"; }
+    document.getElementById("qSizeLbl").textContent = lbl;
+    document.getElementById("qPriceLbl").textContent = purpose === "rent" ? t("monthly_rent") : t("expected_price");
+    const pr = Number(qv("qPrice"));
+    document.getElementById("qPriceHint").textContent = pr ? KR.money(pr, purpose) : "";
+    qf.querySelectorAll("label.chip").forEach(c => c.classList.toggle("on", c.querySelector("input").checked));
+  }
+  qf.addEventListener("change", quickRules); qf.addEventListener("input", quickRules);
+  qf.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const err = qf.querySelector(".err");
+    const req = ["qTitle", "qLoc", "qType", "qPrice", "qSize", "qWa"].find(n => !qv(n));
+    const wa = cleanWa(qv("qWa"));
+    if (req || !wa) {
+      err.textContent = req ? t("required") : t("wa_invalid"); err.style.display = "block";
+      qf.elements[req || "qWa"].focus(); return;
+    }
+    err.style.display = "none";
+    const type = qv("qType"), size = Number(qv("qSize")), loc = KR.loc(qv("qLoc"));
+    const l = {
+      id: "MY" + Date.now().toString(36).toUpperCase(), quick: true,
+      purpose: qf.querySelector("input[name=qPurpose]:checked").value, type, locality: qv("qLoc"),
+      heading: qv("qTitle").trim(), price: Number(qv("qPrice")), notes: qv("qDesc").trim(),
+      postedBy: "owner", status: "ready", approval: [], water: [], amenities: [], days: 0, verified: false,
+      photos: photosOf(qf), ownerWa: wa, template: (qf.querySelector("input[name=qTpl]:checked") || {}).value || "classic",
+      lat: loc && loc.lat, lng: loc && loc.lng
+    };
+    if (type === "plot" || type === "farm") l.plotCents = size;
+    else if (type === "commercial" || type === "pg") l.areaSqft = size;
+    else l.bhk = Math.round(size);
+    save(l);
   });
+
+  // mode toggle
+  document.querySelectorAll("#modeToggle button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#modeToggle button").forEach(x => x.classList.toggle("on", x === b));
+    const quick = b.dataset.mode === "quick";
+    qf.style.display = quick ? "" : "none";
+    document.getElementById("detailed").style.display = quick ? "none" : "";
+  });
+
+  function limitNote() {
+    document.getElementById("limitNote").style.display = KR.myListings().length >= SITE.plans.freePosts ? "block" : "none";
+  }
+
   document.getElementById("again").onclick = () => {
-    form.reset(); photos = []; document.getElementById("photoPrev").innerHTML = "";
+    form.reset(); qf.reset();
+    photoSets.forEach((arr, inp) => { arr.length = 0; inp.parentElement.querySelector(".photo-prev").innerHTML = ""; });
     form.style.display = ""; document.getElementById("steps").style.display = "";
+    document.getElementById("quickForm").style.display = ""; document.getElementById("modeToggle").style.display = "";
+    document.getElementById("detailed").style.display = "none";
+    document.querySelectorAll("#modeToggle button").forEach((x, i) => x.classList.toggle("on", i === 0));
     document.getElementById("done").style.display = "none";
-    syncChips(); applyRules(); hints(); go(1);
+    fillDynamic(); hints(); quickRules(); go(1);
   };
 
   function renderMine() {
@@ -144,6 +220,10 @@
     el.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { KR.saveMyListings(KR.myListings().filter(x => x.id !== b.dataset.del)); renderMine(); });
   }
 
-  window.onLangChange = () => { fillDynamic(); hints(); if (step === 5) go(5); };
-  document.addEventListener("DOMContentLoaded", () => { fillDynamic(); go(1); });
+  window.onLangChange = () => { fillDynamic(); hints(); quickRules(); if (step === 5) go(5); };
+  document.addEventListener("DOMContentLoaded", () => {
+    fillDynamic(); quickRules(); limitNote(); go(1);
+    if (KR.qs("as") === "builder" || location.hash === "#detailed") document.querySelector('#modeToggle [data-mode="detailed"]').click();
+    if (location.hash === "#mine") setTimeout(() => document.getElementById("mine").scrollIntoView(), 60);
+  });
 })();

@@ -83,6 +83,7 @@
 
   function render() {
     fillSelects();
+    document.getElementById("locCount").textContent = LOCALITIES.length;
     const feat = KR.allListings().filter(l => l.featured).slice(0, 6);
     document.getElementById("featured").innerHTML = feat.map(KR.card).join("");
     const pop = LOCALITIES.slice().sort((a, b) => b.rating - a.rating).slice(0, 8);

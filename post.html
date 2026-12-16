@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Post Property Free — Kovai Realty</title>
+<title>Post Property Free — Kovai Home Connect</title>
 <meta name="description" content="Post your Coimbatore property for sale or rent free.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,35 @@
 <main class="container post-wrap">
   <h1 data-i18n="post_title">Post your property — free</h1>
   <p class="muted" data-i18n="post_sub"></p>
+  <p class="note" id="limitNote" style="display:none"><span data-i18n="free_limit"></span> <a href="premium.html" data-i18n="nav_premium"></a></p>
 
+  <div class="mode-toggle" id="modeToggle">
+    <button type="button" class="on" data-mode="quick">⚡ <span data-i18n="quick_post"></span></button>
+    <button type="button" data-mode="detailed">📋 <span data-i18n="detailed_post"></span></button>
+  </div>
+
+  <!-- Quick post: six fields, like kovai.app -->
+  <form id="quickForm" class="panel" novalidate>
+    <p class="muted" style="margin-top:0" data-i18n="quick_sub"></p>
+    <div class="form-row"><label><span data-i18n="i_want_to"></span></label><div class="chips">
+      <label class="chip on"><input type="radio" name="qPurpose" value="buy" hidden checked><span data-i18n="sell"></span></label>
+      <label class="chip"><input type="radio" name="qPurpose" value="rent" hidden><span data-i18n="rent_out"></span></label></div></div>
+    <div class="form-row"><label><span data-i18n="prop_title"></span> *</label><input name="qTitle" maxlength="90" required data-i18n-ph="prop_title_ph"></div>
+    <div class="two">
+      <div class="form-row"><label><span data-i18n="locality"></span> *</label><select name="qLoc" required class="locSelect"></select></div>
+      <div class="form-row"><label><span data-i18n="property_type"></span> *</label><select name="qType" required id="qType"></select></div>
+      <div class="form-row"><label><span id="qPriceLbl" data-i18n="expected_price"></span> *</label><input type="number" min="1000" name="qPrice" required><small class="muted" id="qPriceHint"></small></div>
+      <div class="form-row"><label><span id="qSizeLbl" data-i18n="bed_or_area"></span> *</label><input type="number" min="0.1" step="any" name="qSize" required></div>
+    </div>
+    <div class="form-row"><label data-i18n="photos"></label><input type="file" accept="image/*" multiple class="photoIn" data-max="5"><small class="muted">5 max</small><div class="photo-prev"></div></div>
+    <div class="form-row"><label data-i18n="describe"></label><textarea name="qDesc" maxlength="400" data-i18n-ph="describe_ph"></textarea></div>
+    <div class="form-row"><label><span data-i18n="owner_wa"></span> *</label><input type="tel" name="qWa" required inputmode="numeric" maxlength="14" data-i18n-ph="wa_ph"><small class="muted" data-i18n="number_protected"></small></div>
+    <div class="form-row"><label><span data-i18n="poster_template"></span> *</label><div class="tpl-pick" data-name="qTpl"></div></div>
+    <p class="note err" style="display:none;color:#b91c1c"></p>
+    <button type="submit" class="btn accent block" data-i18n="publish">Publish my property</button>
+  </form>
+
+  <div id="detailed" style="display:none">
   <div class="steps" id="steps">
     <div data-n="1" data-i18n="step1"></div><div data-n="2" data-i18n="step2"></div><div data-n="3" data-i18n="step3"></div><div data-n="4" data-i18n="step4"></div><div data-n="5" data-i18n="step5"></div>
   </div>
@@ -47,7 +75,7 @@
 
     <!-- Step 2 -->
     <div class="step" data-step="2">
-      <div class="form-row"><label><span data-i18n="locality"></span> *</label><select name="locality" required id="locSel"></select></div>
+      <div class="form-row"><label><span data-i18n="locality"></span> *</label><select name="locality" required id="locSel" class="locSelect"></select></div>
       <div class="form-row"><label data-i18n="address"></label><input name="address" maxlength="120"></div>
       <div class="form-row"><label data-i18n="project_name"></label><input name="project" maxlength="80"></div>
     </div>
@@ -78,8 +106,10 @@
     <!-- Step 4 -->
     <div class="step" data-step="4">
       <div class="form-row"><label><span id="priceLbl" data-i18n="expected_price"></span> *</label><input type="number" min="1000" name="price" required><small class="muted" id="priceHint"></small></div>
-      <div class="form-row"><label data-i18n="add_photos"></label><input type="file" accept="image/*" multiple id="photoIn"><div class="photo-prev" id="photoPrev"></div></div>
+      <div class="form-row"><label data-i18n="add_photos"></label><input type="file" accept="image/*" multiple class="photoIn" data-max="8"><div class="photo-prev"></div></div>
       <div class="form-row"><label data-i18n="describe"></label><textarea name="notes" maxlength="400" data-i18n-ph="describe_ph"></textarea></div>
+      <div class="form-row"><label><span data-i18n="owner_wa"></span> *</label><input type="tel" name="wa" required inputmode="numeric" maxlength="14" data-i18n-ph="wa_ph"><small class="muted" data-i18n="number_protected"></small></div>
+      <div class="form-row"><label data-i18n="poster_template"></label><div class="tpl-pick" data-name="tpl"></div></div>
     </div>
 
     <!-- Step 5 -->
@@ -94,6 +124,7 @@
       <button type="submit" class="btn accent" id="submitBtn" style="display:none" data-i18n="submit">Post property</button>
     </div>
   </form>
+  </div>
 
   <div class="panel" id="done" style="display:none;text-align:center">
     <div style="font-size:44px">🎉</div>
@@ -107,6 +138,7 @@
     <div id="mineRows"></div>
   </div>
 </main>
+<script src="assets/js/poster.js"></script>
 <script src="assets/js/post.js"></script>
 <footer id="site-footer"></footer>
 </body>
