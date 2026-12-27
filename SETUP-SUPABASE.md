@@ -22,9 +22,12 @@ Time needed: about 30 minutes. Google sign-in (step 5) is optional and can come 
 ## 3. Sign-in settings
 
 **Authentication → URL Configuration**
-- **Site URL:** `https://gopinathkarthikeyan-i.github.io/kovai-realty/`
-- **Redirect URLs:** add `https://gopinathkarthikeyan-i.github.io/kovai-realty/login.html`
-  (when the kovai.app domain is moved here, add `https://kovai.app/login.html` too)
+- **Site URL:** `https://kovai.app`
+- **Redirect URLs:** add all of these (Cloudflare serves `login.html` as `login`):
+  - `https://kovai.app/login.html`
+  - `https://kovai.app/login`
+  - `https://www.kovai.app/login.html`
+  - `https://www.kovai.app/login`
 
 **Authentication → Emails → Magic Link** template: make sure the email shows the 6-digit code. Add this line to the template body:
 
@@ -48,7 +51,7 @@ The link in the email works too. The code is easier on phones.
    ```
    The anon key is meant to be public, and the security rules protect the data.
    **Never use the `service_role` key anywhere in this repo.**
-3. Commit. GitHub Pages updates in about a minute.
+3. Commit. Cloudflare Pages deploys kovai.app in about a minute.
 
 ## 5. Google sign-in (optional)
 
@@ -60,7 +63,7 @@ Until this is done, the "Continue with Google" button shows an error, and email 
 
 ## 6. Make yourself the admin
 
-1. Open the website, click **Login**, and sign in with your admin email once.
+1. Open **https://kovai.app**, click **Login**, and sign in with your admin email once.
 2. In **SQL Editor**, run (with your email):
    ```sql
    update public.profiles set role = 'admin', plan = 'premium'

@@ -2,6 +2,9 @@
 
 A property portal for **Coimbatore (Kovai)** with features modelled on big portals like 99acres: search tabs, filters, listing cards, property pages and free posting. It also adds Kovai-specific details that those portals miss.
 
+> **Live site: https://kovai.app**, hosted free on Cloudflare Pages. Every push to `main` deploys automatically.
+> The old GitHub Pages address forwards to kovai.app.
+>
 > Brand and core content come from [kovai.app](https://kovai.app/) (Kovai Home Connect). Brand settings live in `assets/js/config.js`.
 > **All listings, prices and phone numbers are sample data** for the demo.
 
@@ -26,7 +29,7 @@ A property portal for **Coimbatore (Kovai)** with features modelled on big porta
   - `heritage`: Kovai Heritage (terracotta + cream, serif headings)
   Set the default in `config.js` → `defaultTheme`.
 - Mobile-first layout with a collapsible menu and a filter drawer.
-- No build step: plain HTML, CSS and JavaScript, hosted free on GitHub Pages.
+- No build step: plain HTML, CSS and JavaScript, hosted free on Cloudflare Pages.
 
 ## File layout
 
