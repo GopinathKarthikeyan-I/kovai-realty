@@ -19,7 +19,7 @@ window.SITE = {
   showLocalityStats: false,
 
   // Default look: "classic" | "ghats" | "heritage"
-  defaultTheme: "classic",
+  defaultTheme: "ghats",
   // Default language: "en" | "ta"
   defaultLang:  "en",
 
