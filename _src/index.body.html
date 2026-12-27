@@ -1,0 +1,86 @@
+<main>
+  <!-- 1. Hero + search -->
+  <section class="hero hero-slim">
+    <div class="container">
+      <p class="eyebrow" data-i18n="hero_eyebrow"></p>
+      <h1 data-i18n="hero_title"></h1>
+      <p class="tagline" data-i18n="tagline_full"></p>
+    </div>
+    <svg class="hills" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 110 L120 60 L220 95 L340 40 L470 100 L600 55 L720 90 L860 30 L990 95 L1120 50 L1250 85 L1360 45 L1440 70 L1440 160 L0 160Z" fill="var(--hill-1)" opacity=".55"/>
+      <path d="M0 130 L160 95 L300 125 L460 85 L620 120 L780 90 L940 128 L1100 92 L1260 122 L1440 96 L1440 160 L0 160Z" fill="var(--hill-2)" opacity=".7"/>
+      <path d="M0 160 L0 150 C 360 130, 1080 130, 1440 150 L1440 160Z" fill="var(--bg)"/>
+    </svg>
+  </section>
+
+  <div class="container">
+    <div class="search-box" id="searchBox">
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-tab="buy" data-i18n="tab_buy">Buy</button>
+        <button class="tab" data-tab="rent" data-i18n="tab_rent">Rent</button>
+        <button class="tab" data-tab="plots" data-i18n="tab_plots">Plots / Land</button>
+        <button class="tab" data-tab="commercial" data-i18n="tab_commercial">Commercial</button>
+        <button class="tab" data-tab="pg" data-i18n="tab_pg">PG</button>
+      </div>
+      <form class="search-row" id="heroSearch" autocomplete="off">
+        <select id="hType" aria-label="Type"></select>
+        <div class="q">
+          <input id="hQ" type="text" data-i18n-ph="search_ph" aria-label="Search">
+          <div class="suggest" id="hSuggest"></div>
+        </div>
+        <select id="hBudget" aria-label="Budget"></select>
+        <button type="button" class="icon-btn" id="nearMe" title="Use my location" aria-label="Use my location">📍</button>
+        <button class="btn" type="submit" data-i18n="search">Search</button>
+      </form>
+    </div>
+    <p class="hero-strip" id="heroStrip"></p>
+  </div>
+
+  <!-- 2. Quick categories -->
+  <section class="section-sm">
+    <div class="container cats">
+      <a href="search.html?purpose=buy"><span>🏠</span><b data-i18n="cat_buy"></b></a>
+      <a href="search.html?purpose=rent"><span>🔑</span><b data-i18n="cat_rent"></b></a>
+      <a href="search.html?purpose=buy&type=plot"><span>🗺️</span><b data-i18n="cat_plots"></b></a>
+      <a href="search.html?type=commercial"><span>🏢</span><b data-i18n="cat_commercial"></b></a>
+      <a href="search.html?purpose=rent&type=pg"><span>🛏️</span><b data-i18n="cat_pg"></b></a>
+      <a href="post.html"><span>📣</span><b data-i18n="cat_sell"></b></a>
+    </div>
+  </section>
+
+  <!-- 3. Featured properties -->
+  <section class="section-sm">
+    <div class="container">
+      <div class="section-head"><h2 data-i18n="featured_title"></h2><a class="see-all" href="search.html" data-i18n="view_all">View all</a></div>
+      <div class="hscroll" id="featured"></div>
+    </div>
+  </section>
+
+  <!-- 4. Popular localities -->
+  <section class="section-sm">
+    <div class="container">
+      <div class="section-head"><h2 data-i18n="popular_localities"></h2><a class="see-all" href="localities.html" data-i18n="view_all">View all</a></div>
+      <div class="hscroll" id="popLocs"></div>
+    </div>
+  </section>
+
+  <!-- 5. Why us -->
+  <section class="section-sm">
+    <div class="container whyline">
+      <div><span>💸</span><p data-i18n="why_a"></p></div>
+      <div><span>🔒</span><p data-i18n="why_b"></p></div>
+      <div><span>📏</span><p data-i18n="why_c"></p></div>
+    </div>
+  </section>
+
+  <!-- 6. Sell banner -->
+  <section class="section-sm" style="padding-bottom:40px">
+    <div class="container">
+      <div class="cta cta-slim">
+        <h2 data-i18n="sell_line"></h2>
+        <a class="btn accent" href="post.html"><span data-i18n="post_free"></span> <span class="free" style="background:#fff" data-i18n="free"></span></a>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/js/home.js"></script>

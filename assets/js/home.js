@@ -83,16 +83,18 @@
 
   function render() {
     fillSelects();
-    document.getElementById("locCount").textContent = LOCALITIES.length;
-    const feat = KR.allListings().filter(l => l.featured).slice(0, 6);
+    document.getElementById("heroStrip").textContent = t("hero_strip").replace("{n}", LOCALITIES.length);
+    const all = KR.allListings();
+    const feat = all.filter(l => l.featured).concat(all.filter(l => !l.featured)).slice(0, 8);
     document.getElementById("featured").innerHTML = feat.map(KR.card).join("");
-    const pop = LOCALITIES.slice().sort((a, b) => b.rating - a.rating).slice(0, 8);
-    document.getElementById("popLocs").innerHTML = pop.map(l => `
-      <a class="loc-card" href="localities.html?area=${l.id}">
-        <h3>${KR.locName(l.id)} <span class="stars">${l.rating} ★</span></h3>
-        <div class="muted small">${KR.L(l.known)}</div>
-        <div class="loc-stats"><span><b>${money(l.plotPerCent * 1e5)}${t("per_cent")}</b>${t("avg_plot")}</span><span><b>₹${KR.num(l.homePerSqft)}${t("per_sqft")}</b>${t("avg_flat")}</span></div>
-      </a>`).join("");
+    const pop = LOCALITIES.slice().sort((a, b) => b.rating - a.rating).slice(0, 10);
+    document.getElementById("popLocs").innerHTML = pop.map(l => {
+      const n = all.filter(x => x.locality === l.id).length;
+      return `<a class="loc-chip" href="localities.html?area=${l.id}">
+        <span class="loc-top"><b>${KR.locName(l.id)}</b></span>
+        <span class="muted small loc-known">${KR.L(l.known)}</span>
+        <span class="small loc-n">${n === 1 ? t("n_listing") : t("n_listings").replace("{n}", n)} →</span></a>`;
+    }).join("");
   }
   window.onLangChange = render;
   document.addEventListener("DOMContentLoaded", () => KR.ready.then(render));

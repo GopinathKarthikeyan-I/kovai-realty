@@ -13,6 +13,11 @@ window.SITE = {
   whatsapp: "919000000000",
   email:    "hello@example.com",
 
+  // Shows the "Preview — launching soon" bar on every page. Set to false at launch.
+  preview: true,
+  // Locality average prices / ratings in data.js are placeholders. Turn on only after real figures are added.
+  showLocalityStats: false,
+
   // Default look: "classic" | "ghats" | "heritage"
   defaultTheme: "classic",
   // Default language: "en" | "ta"

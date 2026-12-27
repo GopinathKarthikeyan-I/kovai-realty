@@ -71,7 +71,7 @@
   const B = () => window.BACKEND && window.BACKEND.enabled ? window.BACKEND : null;
   function allListings() {
     const be = B();
-    if (!be) return myListings().map(x => Object.assign({ mine: true }, x)).concat(LISTINGS);
+    if (!be) return myListings().map(x => Object.assign({ mine: true }, x)).concat(LISTINGS.map(x => Object.assign({ sample: true }, x)));
     const seen = new Set(), out = [];
     be.mine.concat(be.live).forEach(l => { if (!seen.has(l.id)) { seen.add(l.id); out.push(l); } });
     const samples = be.live.length < (SITE.showSamplesUntil ?? 10);
@@ -171,12 +171,12 @@
     const stateBadge = l.db && l.state !== "approved" ? `<span class="badge st-${l.state}">${t("st_" + l.state)}</span>` : "";
     const badges = [
       stateBadge,
-      l.sample ? `<span class="badge sample">${t("sample_badge")}</span>` : "",
+      (l.sample && B()) ? `<span class="badge sample">${t("sample_badge")}</span>` : "",
       l.mine ? `<span class="badge mine">${l.db ? t("your_listing").replace(/\s*\(.*\)$/, "") : t("your_listing")}</span>` : "",
       l.featured ? `<span class="badge feat">${t("featured")}</span>` : "",
       (l.approval || []).includes("RERA") ? `<span class="badge">RERA</span>` : "",
       (l.approval || []).includes("DTCP") ? `<span class="badge">DTCP</span>` : "",
-      l.verified ? `<span class="badge ok">✓ ${t("verified")}</span>` : "",
+      (l.verified && !l.sample) ? `<span class="badge ok">✓ ${t("verified")}</span>` : "",
       l.postedBy === "dealer" ? (l.agent && l.agent.verify_status === "verified" ? `<span class="badge agent ok">✓ ${t("verified_agent")}</span>` : `<span class="badge agent">${t("agent_badge")}</span>`) : ""
     ].join("");
     const facts = [
@@ -220,7 +220,14 @@
     if (be) return `<a class="link login-btn" href="login.html?next=${encodeURIComponent(location.pathname.split("/").pop() + location.search)}" title="${t("login")}">👤 <span class="lbl">${t("login")}</span></a>`;
     return `<button type="button" class="link login-btn" title="${t("login")}">👤 <span class="lbl">${t("login")}</span></button>`;
   }
+  function renderPreview() {
+    if (!S.preview) return;
+    let b = document.getElementById("preview-bar");
+    if (!b) { b = document.createElement("div"); b.id = "preview-bar"; document.body.insertBefore(b, document.body.firstChild); }
+    b.textContent = "🚧 " + t("preview_bar");
+  }
   function renderHeader() {
+    renderPreview();
     const el = document.getElementById("site-header"); if (!el) return;
     const dd = (label, items) => `<div class="dd"><button class="dd-btn" type="button">${t(label)} <span class="car">▾</span></button>
       <div class="dd-menu">${items.map(([href, k]) => `<a href="${href}">${t(k)}</a>`).join("")}</div></div>`;
@@ -228,16 +235,13 @@
       <a class="logo" href="index.html"><span class="logo-badge">${S.shortLogo}</span><span class="logo-text">${L(S.brand)}<small>${t("tagline_short")}</small></span></a>
       <button class="burger" type="button" aria-label="Menu">☰</button>
       <nav class="nav">
-        ${dd("nav_buyers", [["search.html?purpose=buy", "menu_buy_homes"], ["search.html?purpose=buy&type=plot", "menu_buy_plots"], ["search.html?purpose=buy&status=new", "menu_new_projects"], ["search.html?purpose=buy&type=commercial", "tile_comm_buy"]])}
-        ${dd("nav_tenants", [["search.html?purpose=rent", "menu_rent_homes"], ["search.html?purpose=rent&type=pg", "menu_pg"], ["search.html?purpose=rent&type=commercial", "menu_rent_commercial"]])}
-        ${dd("nav_owners", [["post.html", "menu_post"], ["post.html#mine", "menu_my_listings"]])}
-        ${dd("nav_builders", [["post.html?as=builder", "menu_builder_post"], ["search.html?postedBy=builder", "menu_new_projects"]])}
-        <a class="nav-link" href="localities.html">${t("nav_localities")}</a>
-        ${dd("nav_tools", [["tools.html#emi", "menu_emi"], ["tools.html#area", "menu_area"], ["tools.html#reg", "menu_regcost"]])}
-        <a class="nav-link" href="premium.html">👑 ${t("nav_premium")}</a>
+        ${dd("nav_buy", [["search.html?purpose=buy", "menu_buy_homes"], ["search.html?purpose=buy&type=plot", "menu_buy_plots"], ["search.html?purpose=buy&status=new", "menu_new_projects"], ["search.html?purpose=buy&type=commercial", "tile_comm_buy"]])}
+        ${dd("nav_rent", [["search.html?purpose=rent", "menu_rent_homes"], ["search.html?purpose=rent&type=pg", "menu_pg"], ["search.html?purpose=rent&type=commercial", "menu_rent_commercial"]])}
+        <a class="nav-link" href="search.html?purpose=buy&type=plot">${t("tab_plots")}</a>
+        <a class="nav-link" href="post.html">${t("nav_sell")}</a>
+        ${dd("nav_more", [["localities.html", "nav_localities"], ["tools.html", "nav_tools"], ["premium.html", "nav_premium"]])}
       </nav>
       <div class="hdr-right">
-        <div class="themes" title="${t("theme")}">${THEMES.map(x => `<button type="button" class="theme-dot ${x.id === theme ? "on" : ""}" data-theme="${x.id}" title="${L(x.name)}" style="--a:${x.sw[0]};--b:${x.sw[1]}"></button>`).join("")}</div>
         <div class="langs"><button type="button" data-lang="en" class="${lang === "en" ? "on" : ""}">EN</button><button type="button" data-lang="ta" class="${lang === "ta" ? "on" : ""}">தமிழ்</button></div>
         ${accountHtml()}
         <a class="btn post-btn" href="post.html">${t("post_free")} <span class="free">${t("free")}</span></a>
@@ -249,7 +253,6 @@
       el.querySelectorAll(".dd").forEach(x => x.classList.remove("open"));
       if (!was) d.classList.add("open");
     });
-    el.querySelectorAll(".theme-dot").forEach(b => b.onclick = () => setTheme(b.dataset.theme));
     el.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
     const lb = el.querySelector(".login-btn"); if (lb && !B()) lb.onclick = () => toast(t("login_soon"));
     const so = el.querySelector("[data-signout]"); if (so) so.onclick = (e) => { e.preventDefault(); B().signOut(); };
@@ -261,16 +264,17 @@
   /* ---------- footer ---------- */
   function renderFooter() {
     const el = document.getElementById("site-footer"); if (!el) return;
-    const locs = LOCALITIES.slice(0, 8).map(l => `<a href="search.html?locality=${l.id}">${lang === "ta" ? l.ta : "Property in " + l.en}</a>`).join("");
     el.innerHTML = `<div class="container ftr">
       <div><a class="logo" href="index.html"><span class="logo-badge">${S.shortLogo}</span><span class="logo-text">${L(S.brand)}</span></a>
-        <p><b>${t("tagline_full")}</b></p><p>${t("footer_about")}</p><p class="muted small">${t("sample_note")}</p></div>
-      <div><h4>${t("footer_explore")}</h4><a href="search.html?purpose=buy">${t("menu_buy_homes")}</a><a href="search.html?purpose=buy&type=plot">${t("menu_buy_plots")}</a><a href="search.html?purpose=rent">${t("menu_rent_homes")}</a><a href="post.html">${t("menu_post")}</a><a href="tools.html">${t("nav_tools")}</a></div>
-      <div><h4>${t("localities")}</h4>${locs}</div>
+        <p><b>${t("tagline_full")}</b></p><p>${t("footer_about")}</p></div>
+      <div><h4>${t("footer_explore")}</h4><a href="search.html?purpose=buy">${t("menu_buy_homes")}</a><a href="search.html?purpose=buy&type=plot">${t("menu_buy_plots")}</a><a href="search.html?purpose=rent">${t("menu_rent_homes")}</a><a href="post.html">${t("menu_post")}</a><a href="localities.html">${t("nav_localities")}</a></div>
+      <div><h4>${t("nav_tools")}</h4><a href="tools.html#emi">${t("menu_emi")}</a><a href="tools.html#area">${t("menu_area")}</a><a href="tools.html#reg">${t("menu_regcost")}</a></div>
       <div><h4>${t("footer_company")}</h4><a href="premium.html">${t("nav_premium")}</a><a href="#" data-soon>${t("about")}</a><a href="mailto:${S.email}">${t("contact_us")}</a><a href="#" data-soon>${t("terms")}</a><a href="#" data-soon>${t("privacy")}</a>
         <p class="muted small">📞 ${S.phone}</p></div>
     </div>
-    <div class="container ftr-bottom"><span>© ${new Date().getFullYear()} ${L(S.brand)}. ${t("rights")}</span><span>${window.BACKEND && window.BACKEND.enabled ? "" : t("phase_note")}</span></div>`;
+    <div class="container ftr-bottom"><span>© ${new Date().getFullYear()} ${L(S.brand)}. ${t("rights")}</span>
+      <span class="ftr-style">${t("theme")}: ${THEMES.map(x => `<button type="button" class="theme-dot ${x.id === theme ? "on" : ""}" data-theme="${x.id}" title="${L(x.name)}" style="--a:${x.sw[0]};--b:${x.sw[1]}"></button>`).join("")}</span></div>`;
+    el.querySelectorAll(".theme-dot").forEach(b => b.onclick = () => setTheme(b.dataset.theme));
     el.querySelectorAll("[data-soon]").forEach(a => a.onclick = (e) => { e.preventDefault(); toast(t("phase_note")); });
   }
 

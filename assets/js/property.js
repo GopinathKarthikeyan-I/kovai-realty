@@ -67,7 +67,7 @@
           <div class="thumbs">${photos.map((p, i) => `<button type="button" class="${i === 0 ? "on" : ""}" data-i="${i}">${p}</button>`).join("")}</div>
           ${l.db && l.state !== "approved" ? `<div class="note" style="margin-top:14px;${l.state === "rejected" ? "color:#b91c1c" : ""}"><b>${t("st_" + l.state)}</b>${l.state === "rejected" && l.rejectReason ? " — " + t("reason") + ": " + esc(l.rejectReason) : ""}</div>` : ""}
           <div class="prop-head">
-            <div class="badges" style="position:static;margin-top:16px">${l.mine ? `<span class="badge mine">${t("your_listing")}</span>` : ""}${l.featured ? `<span class="badge feat">${t("featured")}</span>` : ""}${ap.map(a => `<span class="badge">${a}</span>`).join("")}${l.verified ? `<span class="badge ok">✓ ${t("verified")}</span>` : ""}</div>
+            <div class="badges" style="position:static;margin-top:16px">${l.mine ? `<span class="badge mine">${t("your_listing")}</span>` : ""}${l.featured ? `<span class="badge feat">${t("featured")}</span>` : ""}${ap.map(a => `<span class="badge">${a}</span>`).join("")}${(l.verified && !l.sample) ? `<span class="badge ok">✓ ${t("verified")}</span>` : ""}</div>
             <h1>${esc(KR.title(l))}</h1>
             <div class="muted">${l.project ? esc(l.project) + " · " : ""}${l.address ? esc(l.address) + ", " : ""}${KR.locName(l.locality)}, ${KR.lang === "ta" ? "கோயம்புத்தூர்" : "Coimbatore"}</div>
             <div style="display:flex;align-items:baseline;gap:12px;margin-top:8px;flex-wrap:wrap"><span class="prop-price">${money(l.price, l.purpose)}${l.purpose === "rent" ? `<small class="muted" style="font-size:15px">${t("per_month")}</small>` : ""}</span><span class="muted">${KR.rate(l)}</span></div>
