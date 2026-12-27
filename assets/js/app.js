@@ -224,7 +224,7 @@
     const dd = (label, items) => `<div class="dd"><button class="dd-btn" type="button">${t(label)} <span class="car">▾</span></button>
       <div class="dd-menu">${items.map(([href, k]) => `<a href="${href}">${t(k)}</a>`).join("")}</div></div>`;
     el.innerHTML = `<div class="hdr container">
-      <a class="logo" href="index.html"><span class="logo-badge">${S.shortLogo}</span><span class="logo-text">${L(S.brand)}<small>${lang === "ta" ? "கோயம்புத்தூர்" : "Coimbatore"}</small></span></a>
+      <a class="logo" href="index.html"><span class="logo-badge">${S.shortLogo}</span><span class="logo-text">${L(S.brand)}<small>${t("tagline_short")}</small></span></a>
       <button class="burger" type="button" aria-label="Menu">☰</button>
       <nav class="nav">
         ${dd("nav_buyers", [["search.html?purpose=buy", "menu_buy_homes"], ["search.html?purpose=buy&type=plot", "menu_buy_plots"], ["search.html?purpose=buy&status=new", "menu_new_projects"], ["search.html?purpose=buy&type=commercial", "tile_comm_buy"]])}
@@ -263,7 +263,7 @@
     const locs = LOCALITIES.slice(0, 8).map(l => `<a href="search.html?locality=${l.id}">${lang === "ta" ? l.ta : "Property in " + l.en}</a>`).join("");
     el.innerHTML = `<div class="container ftr">
       <div><a class="logo" href="index.html"><span class="logo-badge">${S.shortLogo}</span><span class="logo-text">${L(S.brand)}</span></a>
-        <p>${t("footer_about")}</p><p class="muted small">${t("sample_note")}</p></div>
+        <p><b>${t("tagline_full")}</b></p><p>${t("footer_about")}</p><p class="muted small">${t("sample_note")}</p></div>
       <div><h4>${t("footer_explore")}</h4><a href="search.html?purpose=buy">${t("menu_buy_homes")}</a><a href="search.html?purpose=buy&type=plot">${t("menu_buy_plots")}</a><a href="search.html?purpose=rent">${t("menu_rent_homes")}</a><a href="post.html">${t("menu_post")}</a><a href="tools.html">${t("nav_tools")}</a></div>
       <div><h4>${t("localities")}</h4>${locs}</div>
       <div><h4>${t("footer_company")}</h4><a href="premium.html">${t("nav_premium")}</a><a href="#" data-soon>${t("about")}</a><a href="mailto:${S.email}">${t("contact_us")}</a><a href="#" data-soon>${t("terms")}</a><a href="#" data-soon>${t("privacy")}</a>

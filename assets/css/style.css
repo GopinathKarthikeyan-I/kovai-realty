@@ -352,3 +352,5 @@ a.login-btn { color: #fff; text-decoration: none !important; }
 .tbl th { background: var(--soft); font-size: 12.5px; text-transform: uppercase; letter-spacing: .4px; }
 .btn.danger { background: #b91c1c; } .btn.ok { background: #15803d; }
 @media (max-width: 800px) { .adm-row { grid-template-columns: 1fr; } }
+.hero .tagline { margin-top: 12px !important; font-weight: 700; font-size: 15px; color: var(--accent); opacity: 1; }
+.logo-text small { white-space: nowrap; }

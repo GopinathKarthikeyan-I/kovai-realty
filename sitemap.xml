@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://kovai.app/</loc></url>
+  <url><loc>https://kovai.app/search?purpose=buy</loc></url>
+  <url><loc>https://kovai.app/search?purpose=rent</loc></url>
+  <url><loc>https://kovai.app/search?purpose=buy&amp;type=plot</loc></url>
+  <url><loc>https://kovai.app/search?purpose=buy&amp;type=commercial</loc></url>
+  <url><loc>https://kovai.app/localities</loc></url>
+  <url><loc>https://kovai.app/tools</loc></url>
+  <url><loc>https://kovai.app/post</loc></url>
+  <url><loc>https://kovai.app/premium</loc></url>
+  <url><loc>https://kovai.app/localities?area=saravanampatti</loc></url>
+  <url><loc>https://kovai.app/localities?area=peelamedu</loc></url>
+  <url><loc>https://kovai.app/localities?area=rs-puram</loc></url>
+  <url><loc>https://kovai.app/localities?area=gandhipuram</loc></url>
+  <url><loc>https://kovai.app/localities?area=vadavalli</loc></url>
+  <url><loc>https://kovai.app/localities?area=singanallur</loc></url>
+  <url><loc>https://kovai.app/localities?area=kalapatti</loc></url>
+  <url><loc>https://kovai.app/localities?area=thudiyalur</loc></url>
+  <url><loc>https://kovai.app/localities?area=saibaba-colony</loc></url>
+  <url><loc>https://kovai.app/localities?area=race-course</loc></url>
+  <url><loc>https://kovai.app/localities?area=marudhamalai-road</loc></url>
+  <url><loc>https://kovai.app/localities?area=neelambur</loc></url>
+  <url><loc>https://kovai.app/localities?area=avinashi-road</loc></url>
+  <url><loc>https://kovai.app/localities?area=trichy-road</loc></url>
+  <url><loc>https://kovai.app/localities?area=kovaipudur</loc></url>
+  <url><loc>https://kovai.app/localities?area=ganapathy</loc></url>
+  <url><loc>https://kovai.app/localities?area=kinathukadavu</loc></url>
+  <url><loc>https://kovai.app/localities?area=annur</loc></url>
+  <url><loc>https://kovai.app/localities?area=vilankurichi</loc></url>
+  <url><loc>https://kovai.app/localities?area=sundarapuram</loc></url>
+</urlset>

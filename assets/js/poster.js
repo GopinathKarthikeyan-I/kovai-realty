@@ -62,7 +62,7 @@
     const tag = l.purpose === "rent" ? (KR.lang === "ta" ? "வாடகைக்கு" : "FOR RENT") : (l.type === "commercial" ? (KR.lang === "ta" ? "விற்பனைக்கு" : "FOR SALE / LEASE") : (KR.lang === "ta" ? "விற்பனைக்கு" : "FOR SALE"));
     const price = KR.money(l.price, l.purpose) + (l.purpose === "rent" ? t("per_month") : "");
     const contact = l.mine && l.ownerWa ? "WhatsApp: +91 " + l.ownerWa.replace(/(\d{5})(\d{5})/, "$1 $2") : (KR.lang === "ta" ? "தொடர்புக்கு: " : "Enquire: ") + KR.L(SITE.brand) + " · " + l.id;
-    return { title: KR.title(l), loc: KR.locName(l.locality) + (KR.lang === "ta" ? ", கோயம்புத்தூர்" : ", Coimbatore"), facts, tag, price, rate: KR.rate(l), contact, brand: KR.L(SITE.brand), project: l.project || "" };
+    return { title: KR.title(l), loc: KR.locName(l.locality) + (KR.lang === "ta" ? ", கோயம்புத்தூர்" : ", Coimbatore"), facts, tag, price, rate: KR.rate(l), contact, brand: KR.L(SITE.brand), tagline: KR.t("tagline_short"), project: l.project || "" };
   }
 
   async function draw(canvas, l, tplId) {
@@ -75,7 +75,8 @@
       ctx.fillStyle = p.main; ctx.fillRect(0, 0, W, 130);
       ctx.fillStyle = p.acc; round(ctx, 50, 33, 64, 64, 14); ctx.fill();
       ctx.fillStyle = p.accInk; ctx.font = `800 30px ${SANS}`; ctx.textAlign = "center"; ctx.fillText(SITE.shortLogo, 82, 76); ctx.textAlign = "left";
-      ctx.fillStyle = "#fff"; ctx.font = `800 40px ${SANS}`; ctx.fillText(d.brand, 134, 80);
+      ctx.fillStyle = "#fff"; ctx.font = `800 40px ${SANS}`; ctx.fillText(d.brand, 134, 72);
+      ctx.font = `500 22px ${SANS}`; ctx.globalAlpha = .85; ctx.fillText(d.tagline + " · kovai.app", 134, 104); ctx.globalAlpha = 1;
       cover(ctx, img, 0, 130, W, 620);
       pill(ctx, d.tag, 50, 160, p.acc, p.accInk, `800 28px ${SANS}`);
       ctx.fillStyle = p.acc; ctx.fillRect(0, 750, W, 120);
@@ -98,7 +99,7 @@
       ctx.fillStyle = p.muted; ctx.font = `500 30px ${SANS}`; ctx.fillText(d.facts.slice(0, 4).join("   |   "), 60, y + 130);
       ctx.strokeStyle = "#d4d2cc"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(60, H - 120); ctx.lineTo(W - 60, H - 120); ctx.stroke();
       ctx.fillStyle = p.ink; ctx.font = `700 30px ${SANS}`; ctx.fillText(d.contact, 60, H - 65);
-      ctx.textAlign = "right"; ctx.fillStyle = p.muted; ctx.font = `600 26px ${SANS}`; ctx.fillText(d.brand, W - 60, H - 65); ctx.textAlign = "left";
+      ctx.textAlign = "right"; ctx.fillStyle = p.muted; ctx.font = `600 26px ${SANS}`; ctx.fillText(d.brand, W - 60, H - 75); ctx.font = `500 20px ${SANS}`; ctx.fillText("kovai.app", W - 60, H - 48); ctx.textAlign = "left";
     }
 
     if (tpl.id === "commercial") {
@@ -106,7 +107,7 @@
       cover(ctx, img, 0, 0, W, 780); ctx.restore();
       ctx.fillStyle = p.acc; ctx.beginPath(); ctx.moveTo(0, 780); ctx.lineTo(W, 640); ctx.lineTo(W, 660); ctx.lineTo(0, 800); ctx.closePath(); ctx.fill();
       pill(ctx, d.tag, 50, 50, p.acc, p.accInk, `900 32px ${SANS}`);
-      ctx.fillStyle = p.acc; ctx.font = `800 30px ${SANS}`; ctx.fillText(d.brand.toUpperCase(), 50, 870);
+      ctx.fillStyle = p.acc; ctx.font = `800 30px ${SANS}`; ctx.fillText(d.brand.toUpperCase() + "  ·  KOVAI.APP", 50, 870);
       ctx.fillStyle = p.ink; ctx.font = `800 52px ${SANS}`; let y = wrap(ctx, d.title, 50, 945, 600, 60, 3);
       ctx.fillStyle = p.muted; ctx.font = `500 30px ${SANS}`; ctx.fillText(d.loc, 50, y);
       ctx.fillStyle = p.acc; ctx.font = `900 76px ${SANS}`; ctx.fillText(d.price, 50, y + 100);

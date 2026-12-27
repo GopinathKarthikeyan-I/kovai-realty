@@ -121,6 +121,7 @@ window.I18N = {
     rights: "All rights reserved.",
     // kovai.app content
     hero_eyebrow: "Coimbatore's direct property portal",
+    tagline_full: "Houses · Plots · Land · Commercial — direct from owners", tagline_short: "Houses · Plots · Land",
     stat_brokerage: "Brokerage", stat_localities: "Localities", stat_direct_v: "Direct", stat_direct: "To owner",
     v_buy_k: "For buyers", v_buy_t: "₹0 brokerage, always", v_buy_d: "Save lakhs in commission. Talk and negotiate directly with verified Coimbatore homeowners.",
     v_sell_k: "For sellers", v_sell_t: "List in 60 seconds — free", v_sell_d: "No complicated forms or paid traps. Upload photos from your phone and get direct WhatsApp leads.",
@@ -296,6 +297,7 @@ window.I18N = {
     terms: "விதிமுறைகள்", privacy: "தனியுரிமை", phase_note: "முதல் கட்ட முன்னோட்டம் — முன்பக்கம் மட்டும்",
     rights: "அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.",
     hero_eyebrow: "கோயம்புத்தூரின் நேரடி சொத்து தளம்",
+    tagline_full: "வீடுகள் · மனைகள் · நிலம் · வணிக இடம் — உரிமையாளரிடம் நேரடியாக", tagline_short: "வீடு · மனை · நிலம்",
     stat_brokerage: "தரகுக் கட்டணம்", stat_localities: "பகுதிகள்", stat_direct_v: "நேரடி", stat_direct: "உரிமையாளரிடம்",
     v_buy_k: "வாங்குபவர்களுக்கு", v_buy_t: "₹0 தரகு, எப்போதும்", v_buy_d: "கமிஷனில் லட்சங்களைச் சேமியுங்கள். சரிபார்க்கப்பட்ட கோவை வீட்டு உரிமையாளர்களிடம் நேரடியாகப் பேசி விலை பேசுங்கள்.",
     v_sell_k: "விற்பவர்களுக்கு", v_sell_t: "60 வினாடிகளில் பதிவு — இலவசம்", v_sell_d: "சிக்கலான படிவங்களோ கட்டணப் பொறிகளோ இல்லை. உங்கள் போனிலிருந்து புகைப்படங்களைப் பதிவேற்றி நேரடி வாட்ஸ்அப் விசாரணைகளைப் பெறுங்கள்.",
