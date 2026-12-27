@@ -176,7 +176,8 @@
       l.featured ? `<span class="badge feat">${t("featured")}</span>` : "",
       (l.approval || []).includes("RERA") ? `<span class="badge">RERA</span>` : "",
       (l.approval || []).includes("DTCP") ? `<span class="badge">DTCP</span>` : "",
-      l.verified ? `<span class="badge ok">✓ ${t("verified")}</span>` : ""
+      l.verified ? `<span class="badge ok">✓ ${t("verified")}</span>` : "",
+      l.postedBy === "dealer" ? (l.agent && l.agent.verify_status === "verified" ? `<span class="badge agent ok">✓ ${t("verified_agent")}</span>` : `<span class="badge agent">${t("agent_badge")}</span>`) : ""
     ].join("");
     const facts = [
       l.bhk ? `<span>🛏 ${l.bhk} ${t("bhk")}</span>` : "",
@@ -196,7 +197,7 @@
         <div class="facts">${facts}</div>
         <p class="card-desc">${esc(describe(l))}</p>
         <div class="card-foot">
-          <span class="by">${t("pb_" + l.postedBy)} · ${l.days ? l.days + t("days_ago") : t("today")}</span>
+          <span class="by">${l.agent && l.agent.business_name ? `<a href="agent.html?id=${encodeURIComponent(l.ownerId)}">${esc(l.agent.business_name)}</a>` : t("pb_" + l.postedBy)} · ${l.days ? l.days + t("days_ago") : t("today")}</span>
           <span class="acts"><a class="btn sm ghost" href="property.html?id=${encodeURIComponent(l.id)}#contact">${t("view_number")}</a>
           <a class="btn sm" href="property.html?id=${encodeURIComponent(l.id)}#contact">${t("contact")}</a></span>
         </div>

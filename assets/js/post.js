@@ -74,11 +74,12 @@
     const type = val("type");
     const l = {
       id: "MY" + Date.now().toString(36).toUpperCase(),
-      purpose: val("purpose"), type, postedBy: val("postedBy"), locality: val("locality"),
+      purpose: val("purpose"), type, postedBy: BE ? (BE.isAgent() ? "dealer" : "owner") : val("postedBy"), locality: val("locality"),
       address: val("address").trim(), project: val("project").trim(), price: Number(val("price")),
       facing: val("facing"), roadFt: Number(val("roadFt")) || 0, approval: vals("approval"), water: vals("water"),
       amenities: vals("amenities"), notes: val("notes").trim(), days: 0, verified: false, photos: photosOf(form),
-      ownerWa: cleanWa(val("wa")), template: (form.querySelector("input[name=tpl]:checked") || {}).value || "classic"
+      ownerWa: cleanWa(val("wa")), template: (form.querySelector("input[name=tpl]:checked") || {}).value || "classic",
+      ownerAuthorised: !!(form.elements.auth && form.elements.auth.checked)
     };
     if (["house", "villa", "apartment"].includes(type)) { l.bhk = Number(val("bhk")); l.baths = Number(val("baths")); }
     if (type !== "plot" && type !== "farm") { l.areaSqft = Number(val("areaSqft")); l.furnishing = val("furnishing"); }
@@ -146,7 +147,8 @@
   async function save(l) {
     if (BE) {
       if (busy) return;
-      if (BE.profile.plan !== "premium" && POSTER.TEMPLATES.find(x => x.id === l.template && x.premium)) { KR.toast(t("err_premium_tpl")); return; }
+      if (!BE.premiumTemplates() && POSTER.TEMPLATES.find(x => x.id === l.template && x.premium)) { KR.toast(t("err_premium_tpl")); return; }
+      if (BE.isAgent() && !l.ownerAuthorised) { KR.toast(t("auth_required")); return; }
       busy = true; KR.toast(l.photos.length ? t("uploading") : t("working"));
       try { showDone(await BE.createListing(l), true); }
       catch (err) { KR.toast(BE.friendly(err)); }
@@ -195,7 +197,8 @@
       id: "MY" + Date.now().toString(36).toUpperCase(), quick: true,
       purpose: qf.querySelector("input[name=qPurpose]:checked").value, type, locality: qv("qLoc"),
       heading: qv("qTitle").trim(), price: Number(qv("qPrice")), notes: qv("qDesc").trim(),
-      postedBy: "owner", status: "ready", approval: [], water: [], amenities: [], days: 0, verified: false,
+      postedBy: BE && BE.isAgent() ? "dealer" : "owner", ownerAuthorised: !!qf.elements.qAuth.checked,
+      status: "ready", approval: [], water: [], amenities: [], days: 0, verified: false,
       photos: photosOf(qf), ownerWa: wa, template: (qf.querySelector("input[name=qTpl]:checked") || {}).value || "classic",
       lat: loc && loc.lat, lng: loc && loc.lng
     };
@@ -219,8 +222,8 @@
   }
   function limitNote() {
     const n = BE ? BE.mine.filter(x => x.state === "pending" || x.state === "approved").length : KR.myListings().length;
-    const free = !BE || BE.profile.plan !== "premium";
-    document.getElementById("limitNote").style.display = free && n >= SITE.plans.freePosts ? "block" : "none";
+    const max = BE ? BE.maxActive() : SITE.plans.freePosts;
+    document.getElementById("limitNote").style.display = max != null && n >= max ? "block" : "none";
   }
 
   document.getElementById("again").onclick = () => {
@@ -260,6 +263,10 @@
       return;
     }
     prefillWa();
+    if (BE) {
+      document.getElementById("postedByRow").style.display = "none";          // label comes from the account
+      document.querySelectorAll(".agent-only").forEach(el => el.style.display = BE.isAgent() ? "" : "none");
+    }
     fillDynamic(); quickRules(); limitNote(); go(1);
     if (KR.qs("as") === "builder" || location.hash === "#detailed") document.querySelector('#modeToggle [data-mode="detailed"]').click();
     if (location.hash === "#mine") setTimeout(() => document.getElementById("mine").scrollIntoView(), 60);

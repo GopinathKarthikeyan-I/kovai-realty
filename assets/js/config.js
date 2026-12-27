@@ -30,5 +30,6 @@ window.SITE = {
   showSamplesUntil: 10,
 
   // Plans (Premium page). Free users get the first two poster templates.
-  plans: { freePosts: 2, freeTemplates: 2, premiumPrice: 499 }
+  // (the real limits live in the plan_limits table; these are for the pages)
+  plans: { freePosts: 2, freeTemplates: 2, premiumPrice: 499, agentFreePosts: 3, agentPrice: 799 }
 };

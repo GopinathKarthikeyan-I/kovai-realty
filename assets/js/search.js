@@ -72,7 +72,7 @@
 
   function renderQuick() {
     const Q = [
-      ["postedBy", "owner", t("pb_owner")], ["verified", true, "✓ " + t("verified")], ["status", "ready", t("st_ready")],
+      ["postedBy", "owner", t("owner_only")], ["verified", true, "✓ " + t("verified")], ["status", "ready", t("st_ready")],
       ["approval", "DTCP", "DTCP"], ["approval", "RERA", "RERA"], ["water", "siruvani", t("w_siruvani")], ["types", "plot", t("t_plot")]
     ];
     const el = document.getElementById("quick");
@@ -123,7 +123,10 @@
     else if (S.sort === "low") a.sort((x, y) => x.price - y.price);
     else if (S.sort === "high") a.sort((x, y) => y.price - x.price);
     else if (S.sort === "rate") a.sort((x, y) => rateVal(x) - rateVal(y));
-    else a.sort((x, y) => (y.mine ? 2 : 0) + (y.featured ? 1 : 0) + (y.verified ? .5 : 0) - ((x.mine ? 2 : 0) + (x.featured ? 1 : 0) + (x.verified ? .5 : 0)) || (x.days || 0) - (y.days || 0));
+    else {   // relevance: your own posts, then owners first, then featured / verified, then newest
+      const score = (l) => (l.sample ? -16 : 0) + (l.mine ? 8 : 0) + (l.postedBy === "owner" ? 4 : 0) + (l.featured ? 2 : 0) + (l.verified ? 1 : 0);
+      a.sort((x, y) => score(y) - score(x) || (x.days || 0) - (y.days || 0));
+    }
     return a;
   }
 

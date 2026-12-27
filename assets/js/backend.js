@@ -8,7 +8,7 @@
   const B = window.BACKEND = {
     enabled: !!(cfg.url && cfg.anonKey),
     client: null, user: null, profile: null,
-    live: [], mine: [], error: null
+    live: [], mine: [], error: null, agents: {}, myAgent: null, limits: []
   };
   if (!B.enabled) { KR.ready = Promise.resolve(); return; }
 
@@ -32,7 +32,8 @@
       furnishing: r.furnishing || undefined, approval: only(r.approval, ["DTCP", "RERA"]), water: only(r.water, ["siruvani", "borewell", "corporation"]),
       amenities: only(r.amenities, ["gated", "parking", "power", "lift", "park", "security", "club", "vastu", "compound", "ebline"]),
       notes: r.notes || undefined, photos: (r.photos || []).filter(u => PHOTO_RE.test(u)), template: r.template, lat: r.lat, lng: r.lng,
-      verified: r.verified, featured: r.featured, createdAt: r.created_at,
+      verified: r.verified, featured: r.featured, createdAt: r.created_at, ownerAuthorised: r.owner_authorised,
+      agent: r.posted_by === "dealer" ? (B.agents[r.owner_id] || null) : null,
       days: Math.max(0, Math.floor((Date.now() - new Date(r.created_at).getTime()) / DAY))
     };
   }
@@ -44,7 +45,8 @@
       bhk: l.bhk ?? null, baths: l.baths ?? null, area_sqft: l.areaSqft ?? null, plot_cents: l.plotCents ?? null,
       facing: l.facing || null, road_ft: l.roadFt ?? null, soil: l.soil || null, possession: l.status || "ready",
       furnishing: l.furnishing || null, approval: l.approval || [], water: l.water || [], amenities: l.amenities || [],
-      notes: l.notes || null, template: l.template || "classic", lat: l.lat ?? null, lng: l.lng ?? null
+      notes: l.notes || null, template: l.template || "classic", lat: l.lat ?? null, lng: l.lng ?? null,
+      owner_authorised: !!l.ownerAuthorised
     };
     return row;
   }
@@ -54,6 +56,8 @@
     if (m.includes("PREMIUM_TEMPLATE")) return KR.t("err_premium_tpl");
     if (m.includes("REVEAL_LIMIT")) return KR.t("err_reveal_limit");
     if (m.includes("LOGIN_REQUIRED")) return KR.t("login_needed");
+    if (m.includes("AUTH_REQUIRED")) return KR.t("auth_required");
+    if (m.includes("AGENTS_ONLY")) return KR.t("agents_only");
     if (/fetch|network/i.test(m)) return KR.t("err_network");
     return m;
   }
@@ -77,12 +81,23 @@
     }
   }
   const SEL = "*, contact:listing_contacts(whatsapp)";
+  async function loadAgents(userIds) {
+    const ids = [...new Set(userIds)].filter(id => id && !B.agents[id]);
+    if (!ids.length) return;
+    const r = await B.client.from("agent_profiles").select("user_id, business_name, verify_status, rera_no, areas, logo_url").in("user_id", ids);
+    (r.data || []).forEach(a => { B.agents[a.user_id] = a; });
+  }
+  B.loadAgents = loadAgents;
   async function loadListings() {
     const live = await B.client.from("listings").select("*").eq("status", "approved").order("created_at", { ascending: false }).limit(1000);
     if (live.error) throw live.error;
+    await loadAgents(live.data.filter(r => r.posted_by === "dealer").map(r => r.owner_id));
     B.live = live.data.map(fromRow);
     B.mine = [];
+    if (!B.limits.length) { const lim = await B.client.from("plan_limits").select("*"); B.limits = lim.data || []; }
     if (B.user) {
+      const ag = await B.client.from("agent_profiles").select("*").eq("user_id", B.user.id).maybeSingle();
+      B.myAgent = ag.data || null; if (B.myAgent) B.agents[B.user.id] = B.myAgent;
       const mine = await B.client.from("listings").select(SEL).eq("owner_id", B.user.id).order("created_at", { ascending: false });
       if (!mine.error) B.mine = mine.data.map(fromRow);
     }
@@ -162,11 +177,45 @@
     return r.data || [];
   };
 
+  /* ---------- accounts and agents ---------- */
+  B.accountType = () => (B.profile && B.profile.account_type) || "owner";
+  B.isAgent = () => B.accountType() === "agent";
+  B.maxActive = () => {
+    const row = B.limits.find(x => x.account_type === B.accountType() && x.plan === ((B.profile && B.profile.plan) || "free"));
+    return row ? row.max_active : (B.isAgent() ? SITE.plans.agentFreePosts : SITE.plans.freePosts);
+  };
+  B.premiumTemplates = () => {
+    const row = B.limits.find(x => x.account_type === B.accountType() && x.plan === ((B.profile && B.profile.plan) || "free"));
+    return row ? row.premium_templates : (B.profile && B.profile.plan === "premium");
+  };
+  B.uploadImage = async (dataUrl, name) => {
+    const path = B.user.id + "/" + name + "-" + Date.now().toString(36) + ".jpg";
+    const up = await B.client.storage.from("listing-photos").upload(path, dataUrlToBlob(dataUrl), { contentType: "image/jpeg", upsert: false });
+    if (up.error) throw up.error;
+    return B.client.storage.from("listing-photos").getPublicUrl(path).data.publicUrl;
+  };
+  B.saveAgentProfile = async (fields) => {
+    const row = Object.assign({ user_id: B.user.id }, fields);
+    const r = await B.client.from("agent_profiles").upsert(row, { onConflict: "user_id" }).select().single();
+    if (!r.error) { B.myAgent = r.data; B.agents[B.user.id] = r.data; }
+    return r;
+  };
+  B.fetchAgent = async (userId) => {
+    const a = await B.client.from("agent_profiles").select("*").eq("user_id", userId).maybeSingle();
+    if (!a.data) return null;
+    B.agents[userId] = a.data;
+    const l = await B.client.from("listings").select("*").eq("owner_id", userId).eq("status", "approved").order("created_at", { ascending: false });
+    return { card: a.data, listings: (l.data || []).map(fromRow) };
+  };
+  B.myLeads = async () => { const r = await B.client.rpc("my_leads"); return r.data || []; };
+
   /* ---------- admin ---------- */
   B.isAdmin = () => !!(B.profile && B.profile.role === "admin");
   B.adminListings = async (status) => {
-    const r = await B.client.from("listings").select(SEL + ", owner:profiles(full_name, whatsapp, plan)").eq("status", status).order("created_at", { ascending: status !== "pending" ? false : true }).limit(500);
-    if (r.error) throw r.error; return r.data.map(fromRow);
+    const r = await B.client.from("listings").select(SEL + ", owner:profiles(full_name, whatsapp, plan, account_type)").eq("status", status).order("created_at", { ascending: status !== "pending" ? false : true }).limit(500);
+    if (r.error) throw r.error;
+    await loadAgents(r.data.filter(x => x.posted_by === "dealer").map(x => x.owner_id));
+    return r.data.map(fromRow);
   };
   B.adminCounts = async () => {
     const out = {};
@@ -176,11 +225,20 @@
     }
     const rep = await B.client.from("reports").select("id", { count: "exact", head: true }).eq("resolved", false);
     out.reports = rep.count || 0;
+    const ag = await B.client.from("agent_profiles").select("user_id", { count: "exact", head: true }).eq("verify_status", "pending");
+    out.agents = ag.count || 0;
     return out;
   };
   B.adminUpdate = (uuid, fields) => B.client.from("listings").update(fields).eq("id", uuid);
   B.adminUsers = async () => { const r = await B.client.from("profiles").select("*").order("created_at", { ascending: false }).limit(500); return r.data || []; };
   B.adminSetPlan = (id, plan) => B.client.from("profiles").update({ plan }).eq("id", id);
+  B.adminAgents = async () => {
+    const r = await B.client.from("agent_profiles").select("*, profile:profiles(full_name, whatsapp, plan, account_type)").order("updated_at", { ascending: false }).limit(500);
+    return r.data || [];
+  };
+  B.adminVerifyAgent = (userId, status, reason) => B.client.from("agent_profiles").update({ verify_status: status, reject_reason: reason || null }).eq("user_id", userId);
+  B.adminSetAccountType = (id, type) => B.client.from("profiles").update({ account_type: type }).eq("id", id);
+  B.adminDuplicates = async () => { const r = await B.client.rpc("admin_possible_duplicates"); return r.data || []; };
   B.adminReports = async () => { const r = await B.client.from("reports").select("*, listing:listings(code, heading, type, locality, bhk, purpose)").eq("resolved", false).order("created_at", { ascending: false }); return r.data || []; };
   B.resolveReport = (id) => B.client.from("reports").update({ resolved: true }).eq("id", id);
 })();

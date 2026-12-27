@@ -18,6 +18,9 @@ create table if not exists public.profiles (
   plan        text not null default 'free'  check (plan in ('free', 'premium')),
   created_at  timestamptz not null default now()
 );
+-- Owner or agent, chosen once at sign-up (builder accounts arrive in Phase 3)
+alter table public.profiles add column if not exists account_type text
+  check (account_type in ('owner', 'agent', 'builder'));
 
 -- Create a profile automatically when someone signs up
 create or replace function public.handle_new_user()
@@ -45,6 +48,11 @@ returns text language sql stable security definer set search_path = public as $$
   select coalesce((select plan from public.profiles where id = auth.uid()), 'free');
 $$;
 
+create or replace function public.my_account_type()
+returns text language sql stable security definer set search_path = public as $$
+  select coalesce((select account_type from public.profiles where id = auth.uid()), 'owner');
+$$;
+
 -- Users may edit their name and number, never their role or plan
 -- (Rules apply to requests from the website. The SQL editor and the
 --  service role are trusted and skip them, so you can fix data by hand.)
@@ -56,6 +64,10 @@ begin
     new.role := old.role;
     new.plan := old.plan;
     new.id   := old.id;
+    -- account type can be chosen once (owner or agent); after that only the admin changes it
+    if old.account_type is not null or new.account_type = 'builder' then
+      new.account_type := old.account_type;
+    end if;
   end if;
   return new;
 end $$;
@@ -113,8 +125,28 @@ create table if not exists public.listings (
   updated_at    timestamptz not null default now(),
   approved_at   timestamptz
 );
+alter table public.listings add column if not exists owner_authorised boolean not null default false;
 create index if not exists listings_status_idx on public.listings (status, created_at desc);
 create index if not exists listings_owner_idx  on public.listings (owner_id);
+
+-- How many active posts each kind of account may have, and whether the
+-- premium poster designs are included. Change these rows to change the plans.
+create table if not exists public.plan_limits (
+  account_type      text not null check (account_type in ('owner', 'agent', 'builder')),
+  plan              text not null check (plan in ('free', 'premium')),
+  max_active        int,               -- null = unlimited
+  premium_templates boolean not null default false,
+  primary key (account_type, plan)
+);
+insert into public.plan_limits values
+  ('owner', 'free', 2, false), ('owner', 'premium', null, true),
+  ('agent', 'free', 3, false), ('agent', 'premium', null, true),
+  ('builder', 'free', 3, false), ('builder', 'premium', null, true)
+on conflict (account_type, plan) do nothing;
+alter table public.plan_limits enable row level security;
+drop policy if exists "plan limits read" on public.plan_limits;
+create policy "plan limits read" on public.plan_limits for select using (true);
+grant select on public.plan_limits to anon, authenticated;
 
 -- Rules owners cannot bypass: new posts wait for approval, only admins
 -- verify/feature/approve, any content edit sends a live post back for review,
@@ -123,6 +155,7 @@ create or replace function public.guard_listing()
 returns trigger language plpgsql set search_path = public as $$
 declare
   active_count int;
+  limit_n int;
   content_changed boolean;
 begin
   new.updated_at := now();
@@ -133,6 +166,12 @@ begin
     return new;
   end if;
 
+  -- the label comes from the account, so an agent can never appear as an owner
+  new.posted_by := case public.my_account_type() when 'agent' then 'dealer' when 'builder' then 'builder' else 'owner' end;
+  if new.posted_by <> 'owner' and not new.owner_authorised then
+    raise exception 'AUTH_REQUIRED: confirm the owner has authorised this listing' using errcode = 'P0001';
+  end if;
+
   if tg_op = 'INSERT' then
     new.owner_id := auth.uid();
     new.status := 'pending';
@@ -140,11 +179,13 @@ begin
     new.featured := false;
     new.reject_reason := null;
     new.approved_at := null;
-    if public.my_plan() = 'free' then
+    select max_active into limit_n from public.plan_limits
+      where account_type = public.my_account_type() and plan = public.my_plan();
+    if limit_n is not null then
       select count(*) into active_count from public.listings
         where owner_id = auth.uid() and status in ('pending', 'approved');
-      if active_count >= 2 then
-        raise exception 'FREE_LIMIT: the Free plan allows 2 active posts' using errcode = 'P0001';
+      if active_count >= limit_n then
+        raise exception 'FREE_LIMIT: your plan allows % active posts', limit_n using errcode = 'P0001';
       end if;
     end if;
   else
@@ -163,7 +204,8 @@ begin
     end if;
   end if;
 
-  if public.my_plan() = 'free' and new.template in ('commercial', 'luxury') then
+  if new.template in ('commercial', 'luxury') and not coalesce((select premium_templates from public.plan_limits
+       where account_type = public.my_account_type() and plan = public.my_plan()), false) then
     raise exception 'PREMIUM_TEMPLATE: this poster design needs the Premium plan' using errcode = 'P0001';
   end if;
   return new;
@@ -301,6 +343,103 @@ grant select, insert, update on public.reports to authenticated;
 grant usage on all sequences in schema public to anon, authenticated;
 revoke execute on function public.reveal_contact(uuid) from public, anon;
 grant execute on function public.reveal_contact(uuid) to authenticated;
+
+-- ---------------------------------------------------------------------
+-- 5b. AGENT PROFILES — public business card; admin verifies the RERA number
+-- ---------------------------------------------------------------------
+create table if not exists public.agent_profiles (
+  user_id        uuid primary key references public.profiles (id) on delete cascade default auth.uid(),
+  business_name  text not null check (char_length(business_name) between 2 and 80),
+  rera_no        text check (char_length(rera_no) <= 40),
+  office_address text check (char_length(office_address) <= 160),
+  areas          text[] not null default '{}' check (cardinality(areas) <= 25),
+  about          text check (char_length(about) <= 500),
+  logo_url       text check (logo_url is null or public.valid_photo_urls(array[logo_url])),
+  verify_status  text not null default 'none' check (verify_status in ('none', 'pending', 'verified', 'rejected')),
+  reject_reason  text check (char_length(reject_reason) <= 300),
+  verified_at    timestamptz,
+  updated_at     timestamptz not null default now()
+);
+
+-- Agents edit their card; adding or changing the RERA number asks the admin to
+-- verify it again. Only the admin can mark an agent verified.
+create or replace function public.guard_agent_profile()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  new.updated_at := now();
+  if current_user not in ('anon', 'authenticated') or public.is_admin() then
+    if new.verify_status = 'verified' and (tg_op = 'INSERT' or old.verify_status <> 'verified') then new.verified_at := now(); end if;
+    return new;
+  end if;
+  if public.my_account_type() <> 'agent' then
+    raise exception 'AGENTS_ONLY' using errcode = 'P0001';
+  end if;
+  new.user_id := auth.uid();
+  if tg_op = 'UPDATE' and new.rera_no is not distinct from old.rera_no then
+    new.verify_status := old.verify_status; new.verified_at := old.verified_at; new.reject_reason := old.reject_reason;
+  else
+    new.verify_status := case when coalesce(new.rera_no, '') = '' then 'none' else 'pending' end;
+    new.verified_at := null; new.reject_reason := null;
+  end if;
+  return new;
+end $$;
+drop trigger if exists guard_agent_profile on public.agent_profiles;
+create trigger guard_agent_profile before insert or update on public.agent_profiles
+  for each row execute function public.guard_agent_profile();
+
+alter table public.agent_profiles enable row level security;
+drop policy if exists "agents read"   on public.agent_profiles;
+drop policy if exists "agents insert" on public.agent_profiles;
+drop policy if exists "agents update" on public.agent_profiles;
+drop policy if exists "agents delete" on public.agent_profiles;
+create policy "agents read"   on public.agent_profiles for select using (true);
+create policy "agents insert" on public.agent_profiles for insert to authenticated with check (user_id = auth.uid());
+create policy "agents update" on public.agent_profiles for update to authenticated using (user_id = auth.uid() or public.is_admin());
+create policy "agents delete" on public.agent_profiles for delete to authenticated using (user_id = auth.uid() or public.is_admin());
+grant select on public.agent_profiles to anon, authenticated;
+grant insert, update, delete on public.agent_profiles to authenticated;
+
+-- My leads: enquiries plus "who viewed my number" for my own listings.
+-- A buyer's name and WhatsApp are shown to the owner or agent they contacted.
+create or replace function public.my_leads()
+returns table (kind text, listing_code text, listing_id uuid, name text, phone text, message text, created_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select 'enquiry', l.code, l.id, e.name, e.phone, e.message, e.created_at
+    from public.enquiries e join public.listings l on l.id = e.listing_id
+   where l.owner_id = auth.uid()
+  union all
+  select 'reveal', l.code, l.id, p.full_name, p.whatsapp, null, r.created_at
+    from public.contact_reveals r join public.listings l on l.id = r.listing_id
+    left join public.profiles p on p.id = r.viewer_id
+   where l.owner_id = auth.uid()
+  order by 7 desc
+  limit 500;
+$$;
+revoke execute on function public.my_leads() from public, anon;
+grant execute on function public.my_leads() to authenticated;
+
+-- Admin: listings that look like the same property posted twice
+-- (same locality and type, price and size within 5%)
+create or replace function public.admin_possible_duplicates()
+returns table (a_code text, a_status text, a_owner text, b_code text, b_status text, b_owner text, locality text, type text, a_price bigint, b_price bigint)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'ADMIN_ONLY' using errcode = 'P0001'; end if;
+  return query
+  select a.code, a.status, pa.full_name, b.code, b.status, pb.full_name, a.locality, a.type, a.price, b.price
+    from public.listings a
+    join public.listings b on a.id < b.id and a.locality = b.locality and a.type = b.type and a.purpose = b.purpose and a.bhk is not distinct from b.bhk
+    left join public.profiles pa on pa.id = a.owner_id
+    left join public.profiles pb on pb.id = b.owner_id
+   where a.status in ('pending', 'approved') and b.status in ('pending', 'approved')
+     and abs(a.price - b.price) <= 0.05 * greatest(a.price, b.price)
+     and (coalesce(a.plot_cents, 0) = 0 or coalesce(b.plot_cents, 0) = 0 or abs(a.plot_cents - b.plot_cents) <= 0.05 * greatest(a.plot_cents, b.plot_cents))
+     and (coalesce(a.area_sqft, 0) = 0 or coalesce(b.area_sqft, 0) = 0 or abs(a.area_sqft - b.area_sqft) <= 0.05 * greatest(a.area_sqft, b.area_sqft))
+   order by a.created_at desc
+   limit 200;
+end $$;
+revoke execute on function public.admin_possible_duplicates() from public, anon;
+grant execute on function public.admin_possible_duplicates() to authenticated;
 
 -- ---------------------------------------------------------------------
 -- 6. PHOTO STORAGE — public bucket; each user uploads only into their own folder

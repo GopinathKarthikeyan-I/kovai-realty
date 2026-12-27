@@ -59,8 +59,9 @@
     <div class="form-row"><label data-i18n="describe"></label><textarea name="qDesc" maxlength="400" data-i18n-ph="describe_ph"></textarea></div>
     <div class="form-row"><label><span data-i18n="owner_wa"></span> *</label><input type="tel" name="qWa" required inputmode="numeric" maxlength="14" data-i18n-ph="wa_ph"><small class="muted" data-i18n="number_protected"></small></div>
     <div class="form-row"><label><span data-i18n="poster_template"></span> *</label><div class="tpl-pick" data-name="qTpl"></div></div>
+    <label class="authbox agent-only" style="display:none"><input type="checkbox" name="qAuth"><span data-i18n="owner_authorised"></span></label>
     <p class="note err" style="display:none;color:#b91c1c"></p>
-    <button type="submit" class="btn accent block" data-i18n="publish">Publish my property</button>
+    <button type="submit" class="btn accent block" data-i18n="publish" style="margin-top:12px">Publish my property</button>
   </form>
 
   <div id="detailed" style="display:none">
@@ -71,7 +72,7 @@
   <form id="postForm" class="panel" novalidate>
     <!-- Step 1 -->
     <div class="step on" data-step="1">
-      <div class="form-row"><label data-i18n="i_am"></label><div class="chips" data-group="postedBy" data-type="radio">
+      <div class="form-row" id="postedByRow"><label data-i18n="i_am"></label><div class="chips" data-group="postedBy" data-type="radio">
         <label class="chip"><input type="radio" name="postedBy" value="owner" hidden checked><span data-i18n="pb_owner"></span></label>
         <label class="chip"><input type="radio" name="postedBy" value="dealer" hidden><span data-i18n="pb_dealer"></span></label>
         <label class="chip"><input type="radio" name="postedBy" value="builder" hidden><span data-i18n="pb_builder"></span></label></div></div>
@@ -125,6 +126,7 @@
       <div class="form-row"><label data-i18n="describe"></label><textarea name="notes" maxlength="400" data-i18n-ph="describe_ph"></textarea></div>
       <div class="form-row"><label><span data-i18n="owner_wa"></span> *</label><input type="tel" name="wa" required inputmode="numeric" maxlength="14" data-i18n-ph="wa_ph"><small class="muted" data-i18n="number_protected"></small></div>
       <div class="form-row"><label data-i18n="poster_template"></label><div class="tpl-pick" data-name="tpl"></div></div>
+      <label class="authbox agent-only" style="display:none"><input type="checkbox" name="auth"><span data-i18n="owner_authorised"></span></label>
     </div>
 
     <!-- Step 5 -->

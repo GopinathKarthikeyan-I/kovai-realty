@@ -14,8 +14,9 @@
 
   function afterSignIn() {
     const p = BE.profile || {};
-    if (!p.full_name) {
+    if (!p.full_name || !p.account_type) {
       show("profileForm");
+      $("acctRow").style.display = p.account_type ? "none" : "";
       $("whoami").textContent = t("signed_in_as") + " " + (BE.user.email || "");
       const f = $("profileForm"); f.full_name.value = p.full_name || ""; f.whatsapp.value = p.whatsapp || "";
       return;
@@ -44,13 +45,17 @@
     KR.renderHeader(); afterSignIn();
   };
   $("backToEmail").onclick = () => show("stepStart");
+  $("profileForm").addEventListener("change", () => $("profileForm").querySelectorAll(".acct-choice label").forEach(l => l.classList.toggle("on", l.querySelector("input").checked)));
   $("profileForm").onsubmit = async (e) => {
     e.preventDefault();
     const f = e.target, wa = f.whatsapp.value.trim() ? cleanWa(f.whatsapp.value) : null;
     if (f.whatsapp.value.trim() && !wa) { KR.toast(t("wa_invalid")); f.whatsapp.focus(); return; }
-    const r = await BE.saveProfile({ full_name: f.full_name.value.trim(), whatsapp: wa });
+    const fields = { full_name: f.full_name.value.trim(), whatsapp: wa };
+    if (!(BE.profile && BE.profile.account_type)) fields.account_type = f.querySelector("input[name=account_type]:checked").value;
+    const r = await BE.saveProfile(fields);
     if (r.error) return KR.toast(BE.friendly(r.error));
-    location.replace(next);
+    // new agents go to the dashboard to fill in their agent profile
+    location.replace(fields.account_type === "agent" ? "dashboard.html#agent" : next);
   };
 
   document.addEventListener("DOMContentLoaded", async () => {

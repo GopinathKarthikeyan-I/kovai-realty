@@ -100,12 +100,16 @@
         <aside class="side">
           <div class="panel" id="contact">
             <h2>${t("contact_owner")}</h2>
-            <p class="muted small" style="margin-top:-4px">${t("pb_" + l.postedBy)}${l.project ? " · " + esc(l.project) : ""}</p>
+            ${l.agent ? `<div class="agent-card" style="grid-template-columns:56px 1fr;gap:12px;margin-bottom:12px">
+                <div class="agent-logo" style="width:56px;height:56px;font-size:22px;border-radius:12px">${l.agent.logo_url ? `<img src="${esc(l.agent.logo_url)}" alt="">` : esc(l.agent.business_name.slice(0, 1))}</div>
+                <div><b>${esc(l.agent.business_name)}</b><br>${l.agent.verify_status === "verified" ? `<span class="badge agent ok" style="position:static">✓ ${t("verified_agent")}</span>` : `<span class="badge agent" style="position:static">${t("agent_badge")}</span>`}
+                <a class="small" style="margin-left:6px" href="agent.html?id=${encodeURIComponent(l.ownerId)}">${t("view_agent")}</a></div></div>`
+              : `<p class="muted small" style="margin-top:-4px">${t("listed_by")}: ${t("pb_" + l.postedBy)}${l.project ? " · " + esc(l.project) : ""}</p>`}
             <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
               <button class="btn ghost" type="button" id="showNum" style="flex:1;justify-content:center">📞 ${l.ownerWa || l.db ? t("show_wa") : t("view_number")}</button>
               <a class="btn" id="chatBtn" style="flex:1;justify-content:center;background:#16a34a" target="_blank" rel="noopener" href="${dbOther(l) ? "#" : waHref(l.ownerWa ? "91" + l.ownerWa : SITE.whatsapp, waText)}">💬 ${t("chat_owner")}</a>
             </div>
-            <p class="muted small" style="margin:0 0 14px">🔒 ${t("number_protected")}</p>
+            <p class="muted small" style="margin:0 0 14px">🔒 ${t("adv_hidden")}${dbOther(l) ? " " + t("reveal_note") : ""}</p>
             <form id="enq">
               <div class="form-row"><label>${t("your_name")}</label><input name="ename" required maxlength="80" value="${esc(BE && BE.profile && BE.profile.full_name || "")}"></div>
               <div class="form-row"><label>${t("your_phone")}</label><input name="ephone" required type="tel" inputmode="numeric" maxlength="14" value="${esc(BE && BE.profile && BE.profile.whatsapp || "")}"></div>
@@ -115,7 +119,7 @@
           </div>
           <div class="panel">
             <button class="btn ghost block" type="button" id="shortBtn">♥ ${isShort ? t("shortlisted") : t("shortlist")}</button>
-            <p class="note" style="margin:12px 0 0">${t("sample_note")}</p>
+            ${l.db ? "" : `<p class="note" style="margin:12px 0 0">${t("sample_note")}</p>`}
           </div>
         </aside>
       </div>

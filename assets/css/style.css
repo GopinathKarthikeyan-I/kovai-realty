@@ -354,3 +354,17 @@ a.login-btn { color: #fff; text-decoration: none !important; }
 @media (max-width: 800px) { .adm-row { grid-template-columns: 1fr; } }
 .hero .tagline { margin-top: 12px !important; font-weight: 700; font-size: 15px; color: var(--accent); opacity: 1; }
 .logo-text small { white-space: nowrap; }
+.badge.agent { background: #1d4ed8; } .badge.agent.ok { background: #0f766e; }
+.by a { color: var(--primary-2); font-weight: 600; }
+.agent-card { display: grid; grid-template-columns: 96px 1fr; gap: 18px; align-items: center; }
+.agent-logo { width: 96px; height: 96px; border-radius: 16px; background: var(--soft); display: grid; place-items: center; font-size: 34px; font-weight: 800; color: var(--primary); overflow: hidden; }
+.agent-logo img { width: 100%; height: 100%; object-fit: cover; }
+.vs { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; color: #fff; background: #64748b; }
+.vs.verified { background: #0f766e; } .vs.pending { background: #b45309; } .vs.rejected { background: #b91c1c; }
+.acct-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.acct-choice label { border: 2px solid var(--line); border-radius: 12px; padding: 12px; cursor: pointer; text-align: center; font-weight: 600; }
+.acct-choice label.on { border-color: var(--primary); background: var(--soft); color: var(--primary); }
+.acct-choice .ic { font-size: 26px; display: block; }
+.authbox { display: flex; gap: 10px; align-items: flex-start; background: var(--soft); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.authbox input { width: 18px; height: 18px; margin-top: 2px; flex: none; }
+.plans3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 320px)); gap: 20px; justify-content: center; }

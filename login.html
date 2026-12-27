@@ -58,6 +58,12 @@
     <form id="profileForm" style="display:none">
       <h2 style="font-size:18px" data-i18n="complete_profile"></h2>
       <p class="muted small" id="whoami"></p>
+      <div class="form-row" id="acctRow"><label data-i18n="account_type"></label>
+        <div class="acct-choice">
+          <label class="on"><input type="radio" name="account_type" value="owner" hidden checked><span class="ic">🏠</span><span data-i18n="i_am_owner"></span></label>
+          <label><input type="radio" name="account_type" value="agent" hidden><span class="ic">🤝</span><span data-i18n="i_am_agent"></span></label>
+        </div>
+        <small class="muted" data-i18n="account_type_note"></small></div>
       <div class="form-row"><label data-i18n="full_name"></label><input name="full_name" required maxlength="80" autocomplete="name"></div>
       <div class="form-row"><label data-i18n="owner_wa"></label><input name="whatsapp" type="tel" inputmode="numeric" maxlength="14" data-i18n-ph="wa_ph"><small class="muted" data-i18n="number_protected"></small></div>
       <button class="btn block" type="submit" data-i18n="save_continue"></button>

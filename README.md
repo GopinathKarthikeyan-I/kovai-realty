@@ -64,6 +64,13 @@ The site switches from demo mode to real accounts as soon as `assets/js/config.j
 | `admin.html` | Admin only: approve, approve + verify, reject with a reason, verify / feature, sold; reports; set users to Premium |
 | `property.html` | The owner's number is revealed only to signed-in buyers (logged), and enquiries go to the owner |
 
+**Agents and brokers:** at sign-up people choose **Owner** or **Agent**, and only the admin can change it later.
+- Agents fill in an agent profile (business, TN RERA no., areas, logo), and get a public page at `agent.html?id=…`.
+- The admin verifies the RERA number on rera.tn.gov.in, which gives the agent a **✓ Verified Agent** badge.
+- Agent listings are always labelled Agent, need an "owner has authorised me" tick, and rank after owner listings.
+- Leads (enquiries + who viewed the number) appear in the dashboard. Plans: owners 2 free posts, agents 3, Owner Premium ₹499 and Agent Pro ₹799 unlimited (limits in the `plan_limits` table).
+- The admin page also flags possible duplicate listings.
+
 Database setup is in `supabase/schema.sql`. A keep-alive job is in `.github/workflows/keepalive.yml`.
 
 ## Roadmap
