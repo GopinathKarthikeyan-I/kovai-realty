@@ -4,6 +4,7 @@
   const form = document.getElementById("postForm");
   const AMEN = ["gated", "parking", "power", "lift", "park", "security", "club", "vastu", "compound", "ebline"];
   let step = 1;
+  const BE = window.BACKEND && window.BACKEND.enabled ? window.BACKEND : null;
   const photoSets = new Map(); // file input -> array of resized data URLs
   const photosOf = (frm) => photoSets.get(frm.querySelector(".photoIn")) || [];
   const cleanWa = (v) => { let d = String(v || "").replace(/\D/g, ""); if (d.length === 12 && d.startsWith("91")) d = d.slice(2); if (d.length === 11 && d.startsWith("0")) d = d.slice(1); return /^[6-9]\d{9}$/.test(d) ? d : ""; };
@@ -121,26 +122,43 @@
     return new Promise((res, rej) => {
       const img = new Image(), url = URL.createObjectURL(file);
       img.onload = () => {
-        const s = Math.min(1, 640 / Math.max(img.width, img.height));
+        const s = Math.min(1, (BE ? 1280 : 640) / Math.max(img.width, img.height));
         const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-        res(c.toDataURL("image/jpeg", 0.7));
+        res(c.toDataURL("image/jpeg", BE ? 0.78 : 0.7));
       };
       img.onerror = rej; img.src = url;
     });
   }
 
-  function save(l) {
+  function showDone(l, submitted) {
+    form.style.display = "none"; document.getElementById("steps").style.display = "none";
+    document.getElementById("quickForm").style.display = "none"; document.getElementById("modeToggle").style.display = "none";
+    document.getElementById("detailed").style.display = "none";
+    document.getElementById("done").style.display = "block";
+    document.getElementById("doneTitle").textContent = t(submitted ? "submitted_ok" : "posted_ok");
+    document.getElementById("doneSub").textContent = t(submitted ? "submitted_sub" : "posted_ok_sub");
+    document.getElementById("goDash").style.display = submitted ? "" : "none";
+    document.getElementById("viewMine").href = "property.html?id=" + l.id + "#poster";
+    renderMine(); limitNote(); window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  let busy = false;
+  async function save(l) {
+    if (BE) {
+      if (busy) return;
+      if (BE.profile.plan !== "premium" && POSTER.TEMPLATES.find(x => x.id === l.template && x.premium)) { KR.toast(t("err_premium_tpl")); return; }
+      busy = true; KR.toast(l.photos.length ? t("uploading") : t("working"));
+      try { showDone(await BE.createListing(l), true); }
+      catch (err) { KR.toast(BE.friendly(err)); }
+      finally { busy = false; }
+      return;
+    }
     const mine = KR.myListings(); mine.unshift(l);
     KR.saveMyListings(mine);
     if (!KR.myListings().some(x => x.id === l.id)) { // storage full: keep the listing without photos
       l.photos = []; mine[0] = l; KR.saveMyListings(mine);
     }
-    form.style.display = "none"; document.getElementById("steps").style.display = "none";
-    document.getElementById("quickForm").style.display = "none"; document.getElementById("modeToggle").style.display = "none";
-    document.getElementById("done").style.display = "block";
-    document.getElementById("viewMine").href = "property.html?id=" + l.id + "#poster";
-    renderMine(); limitNote();
+    showDone(l, false);
   }
   form.addEventListener("submit", (e) => { e.preventDefault(); save(build()); });
 
@@ -195,8 +213,14 @@
     document.getElementById("detailed").style.display = quick ? "none" : "";
   });
 
+  function prefillWa() {
+    const wa = BE && BE.profile && BE.profile.whatsapp;
+    if (wa) { qf.elements.qWa.value = wa; form.elements.wa.value = wa; }
+  }
   function limitNote() {
-    document.getElementById("limitNote").style.display = KR.myListings().length >= SITE.plans.freePosts ? "block" : "none";
+    const n = BE ? BE.mine.filter(x => x.state === "pending" || x.state === "approved").length : KR.myListings().length;
+    const free = !BE || BE.profile.plan !== "premium";
+    document.getElementById("limitNote").style.display = free && n >= SITE.plans.freePosts ? "block" : "none";
   }
 
   document.getElementById("again").onclick = () => {
@@ -207,21 +231,35 @@
     document.getElementById("detailed").style.display = "none";
     document.querySelectorAll("#modeToggle button").forEach((x, i) => x.classList.toggle("on", i === 0));
     document.getElementById("done").style.display = "none";
-    fillDynamic(); hints(); quickRules(); go(1);
+    prefillWa(); fillDynamic(); hints(); quickRules(); go(1);
   };
 
   function renderMine() {
-    const mine = KR.myListings(), el = document.getElementById("mineRows");
+    const mine = BE ? BE.mine : KR.myListings(), el = document.getElementById("mineRows");
     el.innerHTML = mine.length ? mine.map(l => `<div class="row">
         <div style="width:90px;height:56px;border-radius:8px;overflow:hidden;flex:none">${l.photos && l.photos[0] ? `<img src="${l.photos[0]}" style="width:100%;height:100%;object-fit:cover">` : KR.art(l.type, l.id)}</div>
-        <div style="flex:1"><a href="property.html?id=${l.id}"><b>${KR.title(l)}</b></a><div class="muted small">${KR.money(l.price, l.purpose)}${l.purpose === "rent" ? t("per_month") : ""} · ${l.id}</div></div>
-        <button type="button" class="btn sm ghost" data-del="${l.id}">${t("delete")}</button></div>`).join("")
+        <div style="flex:1"><a href="property.html?id=${l.id}"><b>${KR.esc(KR.title(l))}</b></a><div class="muted small">${KR.money(l.price, l.purpose)}${l.purpose === "rent" ? t("per_month") : ""} · ${l.id}${l.state ? ` · <span class="badge st-${l.state}" style="position:static">${t("st_" + l.state)}</span>` : ""}</div></div>
+        <button type="button" class="btn sm ghost" data-del="${l.uuid || l.id}">${t("delete")}</button></div>`).join("")
       : `<p class="muted">${t("none_yet")}</p>`;
-    el.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { KR.saveMyListings(KR.myListings().filter(x => x.id !== b.dataset.del)); renderMine(); });
+    el.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+      if (BE) {
+        if (!confirm(t("confirm_delete"))) return;
+        const r = await BE.deleteListing(b.dataset.del); if (r.error) { KR.toast(BE.friendly(r.error)); return; }
+        await BE.reload(); renderMine(); limitNote(); return;
+      }
+      KR.saveMyListings(KR.myListings().filter(x => x.id !== b.dataset.del)); renderMine();
+    });
   }
 
   window.onLangChange = () => { fillDynamic(); hints(); quickRules(); if (step === 5) go(5); };
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", async () => {
+    await KR.ready;
+    if (BE && !BE.user) {
+      ["modeToggle", "quickForm", "detailed", "mine"].forEach(i => document.getElementById(i).style.display = "none");
+      document.getElementById("needLogin").style.display = "block";
+      return;
+    }
+    prefillWa();
     fillDynamic(); quickRules(); limitNote(); go(1);
     if (KR.qs("as") === "builder" || location.hash === "#detailed") document.querySelector('#modeToggle [data-mode="detailed"]').click();
     if (location.hash === "#mine") setTimeout(() => document.getElementById("mine").scrollIntoView(), 60);

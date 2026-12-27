@@ -8,16 +8,22 @@
     return r ? P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1) : P / n;
   }
 
+  let current = null;
+  const BE = window.BACKEND;
+  const dbOther = (l) => l.db && !l.mine;           // a real listing someone else posted
+  const fmtWa = (n) => "+91 " + String(n).replace(/(\d{5})(\d{5})/, "$1 $2");
+  function waHref(numDigits, text) { return "https://wa.me/" + numDigits + "?text=" + text; }
+
   function render() {
     const root = document.getElementById("prop");
-    const l = KR.getListing(id);
+    const l = current;
     if (!l) {
       root.innerHTML = `<div class="empty" style="margin:40px 0"><div style="font-size:40px">🏚️</div><h2>${t("not_found")}</h2><a class="btn" href="search.html">${t("back_to_search")}</a></div>`;
       return;
     }
     const loc = KR.loc(l.locality) || { lat: 11.0168, lng: 76.9558 };
     const pt = { lat: l.lat || loc.lat, lng: l.lng || loc.lng };
-    const photos = (l.photos && l.photos.length) ? l.photos.map(src => `<img src="${src}" alt="">`) : [0, 1, 2, 3].map(i => KR.art(l.type, l.id + (i ? "-" + i : "")));
+    const photos = (l.photos && l.photos.length) ? l.photos.map(src => `<img src="${esc(src)}" alt="">`) : [0, 1, 2, 3].map(i => KR.art(l.type, l.id + (i ? "-" + i : "")));
     const isPlot = l.type === "plot" || l.type === "farm";
     const forWhat = l.purpose === "rent" ? t("rent") : t("buy");
     document.title = KR.title(l) + " — " + KR.L(SITE.brand);
@@ -59,9 +65,10 @@
         <div>
           <div class="gallery" id="gal">${photos[0]}</div>
           <div class="thumbs">${photos.map((p, i) => `<button type="button" class="${i === 0 ? "on" : ""}" data-i="${i}">${p}</button>`).join("")}</div>
+          ${l.db && l.state !== "approved" ? `<div class="note" style="margin-top:14px;${l.state === "rejected" ? "color:#b91c1c" : ""}"><b>${t("st_" + l.state)}</b>${l.state === "rejected" && l.rejectReason ? " — " + t("reason") + ": " + esc(l.rejectReason) : ""}</div>` : ""}
           <div class="prop-head">
             <div class="badges" style="position:static;margin-top:16px">${l.mine ? `<span class="badge mine">${t("your_listing")}</span>` : ""}${l.featured ? `<span class="badge feat">${t("featured")}</span>` : ""}${ap.map(a => `<span class="badge">${a}</span>`).join("")}${l.verified ? `<span class="badge ok">✓ ${t("verified")}</span>` : ""}</div>
-            <h1>${KR.title(l)}</h1>
+            <h1>${esc(KR.title(l))}</h1>
             <div class="muted">${l.project ? esc(l.project) + " · " : ""}${l.address ? esc(l.address) + ", " : ""}${KR.locName(l.locality)}, ${KR.lang === "ta" ? "கோயம்புத்தூர்" : "Coimbatore"}</div>
             <div style="display:flex;align-items:baseline;gap:12px;margin-top:8px;flex-wrap:wrap"><span class="prop-price">${money(l.price, l.purpose)}${l.purpose === "rent" ? `<small class="muted" style="font-size:15px">${t("per_month")}</small>` : ""}</span><span class="muted">${KR.rate(l)}</span></div>
           </div>
@@ -95,13 +102,14 @@
             <h2>${t("contact_owner")}</h2>
             <p class="muted small" style="margin-top:-4px">${t("pb_" + l.postedBy)}${l.project ? " · " + esc(l.project) : ""}</p>
             <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
-              <button class="btn ghost" type="button" id="showNum" style="flex:1;justify-content:center">📞 ${l.ownerWa ? t("show_wa") : t("view_number")}</button>
-              <a class="btn" style="flex:1;justify-content:center;background:#16a34a" target="_blank" rel="noopener" href="https://wa.me/${l.ownerWa ? "91" + l.ownerWa : SITE.whatsapp}?text=${waText}">💬 ${t("chat_owner")}</a>
+              <button class="btn ghost" type="button" id="showNum" style="flex:1;justify-content:center">📞 ${l.ownerWa || l.db ? t("show_wa") : t("view_number")}</button>
+              <a class="btn" id="chatBtn" style="flex:1;justify-content:center;background:#16a34a" target="_blank" rel="noopener" href="${dbOther(l) ? "#" : waHref(l.ownerWa ? "91" + l.ownerWa : SITE.whatsapp, waText)}">💬 ${t("chat_owner")}</a>
             </div>
             <p class="muted small" style="margin:0 0 14px">🔒 ${t("number_protected")}</p>
             <form id="enq">
-              <div class="form-row"><label>${t("your_name")}</label><input required></div>
-              <div class="form-row"><label>${t("your_phone")}</label><input required type="tel" pattern="[0-9+ ]{10,15}"></div>
+              <div class="form-row"><label>${t("your_name")}</label><input name="ename" required maxlength="80" value="${esc(BE && BE.profile && BE.profile.full_name || "")}"></div>
+              <div class="form-row"><label>${t("your_phone")}</label><input name="ephone" required type="tel" inputmode="numeric" maxlength="14" value="${esc(BE && BE.profile && BE.profile.whatsapp || "")}"></div>
+              <div class="form-row"><label>${t("message")}</label><textarea name="emsg" maxlength="500" style="min-height:60px"></textarea></div>
               <button class="btn block" type="submit">${t("send_enquiry")}</button>
             </form>
           </div>
@@ -117,9 +125,24 @@
       document.getElementById("gal").innerHTML = photos[Number(b.dataset.i)];
       root.querySelectorAll(".thumbs button").forEach(x => x.classList.toggle("on", x === b));
     });
+    async function reveal() {
+      if (!BE.user) { location.href = "login.html?next=" + encodeURIComponent("property.html?id=" + l.id + "#contact"); return null; }
+      try {
+        const n = await BE.revealContact(l.uuid);
+        if (!n) return null;
+        l.ownerWa = n;
+        document.getElementById("showNum").textContent = "📞 " + fmtWa(n);
+        const cb = document.getElementById("chatBtn"); cb.href = waHref("91" + n, waText); cb.dataset.ready = "1";
+        return n;
+      } catch (err) { KR.toast(BE.friendly(err)); return null; }
+    }
     document.getElementById("showNum").onclick = (e) => {
-      if (l.ownerWa) { e.currentTarget.textContent = "📞 +91 " + l.ownerWa.replace(/(\d{5})(\d{5})/, "$1 $2"); return; }
+      if (dbOther(l) && !l.ownerWa) { reveal(); return; }
+      if (l.ownerWa) { e.currentTarget.textContent = "📞 " + fmtWa(l.ownerWa); return; }
       e.currentTarget.textContent = "📞 " + SITE.phone; KR.toast(t("sample_note"));
+    };
+    document.getElementById("chatBtn").onclick = (e) => {
+      if (dbOther(l) && !e.currentTarget.dataset.ready) { e.preventDefault(); reveal(); }
     };
     const pc = document.getElementById("posterCanvas");
     const curTpl = () => (root.querySelector("input[name=ptpl]:checked") || {}).value || "classic";
@@ -129,7 +152,15 @@
       POSTER.draw(pc, l, curTpl());
     });
     document.getElementById("dlPoster").onclick = () => POSTER.download(l, curTpl());
-    document.getElementById("enq").onsubmit = (e) => { e.preventDefault(); KR.toast(t("enquiry_demo")); e.target.reset(); };
+    document.getElementById("enq").onsubmit = async (e) => {
+      e.preventDefault();
+      const f = e.target, phone = String(f.ephone.value).replace(/\D/g, "").replace(/^(91|0)(?=[6-9]\d{9}$)/, "");
+      if (!/^[6-9]\d{9}$/.test(phone)) { KR.toast(t("err_phone")); f.ephone.focus(); return; }
+      if (!l.db) { KR.toast(t("enquiry_demo")); f.reset(); return; }
+      const r = await BE.sendEnquiry(l.uuid, f.ename.value.trim(), phone, f.emsg.value.trim());
+      if (r.error) { KR.toast(BE.friendly(r.error)); return; }
+      KR.toast(t("enquiry_sent")); f.emsg.value = "";
+    };
     document.getElementById("shortBtn").onclick = (e) => {
       const s = KR.shortlist(), i = s.indexOf(l.id);
       if (i >= 0) s.splice(i, 1); else s.push(l.id);
@@ -146,6 +177,12 @@
     }
     if (location.hash === "#contact" || location.hash === "#poster") setTimeout(() => document.getElementById(location.hash.slice(1)).scrollIntoView({ block: "center" }), 50);
   }
+  async function start() {
+    await KR.ready;
+    current = KR.getListing(id);
+    if (!current && BE && BE.enabled && BE.client && id) current = await BE.fetchOne(id);
+    render();
+  }
   window.onLangChange = render;
-  document.addEventListener("DOMContentLoaded", render);
+  document.addEventListener("DOMContentLoaded", start);
 })();

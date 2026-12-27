@@ -173,5 +173,5 @@
   document.getElementById("openFilters").onclick = () => document.getElementById("filters").classList.add("open");
 
   window.onLangChange = update;
-  document.addEventListener("DOMContentLoaded", update);
+  document.addEventListener("DOMContentLoaded", () => KR.ready.then(update));
 })();

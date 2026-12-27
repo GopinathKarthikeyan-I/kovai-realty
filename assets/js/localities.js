@@ -56,5 +56,5 @@
     root.querySelectorAll("[data-zone]").forEach(b => b.onclick = () => { zone = b.dataset.zone; render(); });
   }
   window.onLangChange = render;
-  document.addEventListener("DOMContentLoaded", render);
+  document.addEventListener("DOMContentLoaded", () => KR.ready.then(render));
 })();

@@ -68,7 +68,15 @@
   /* ---------- listings ---------- */
   function myListings() { return store.get("kr_my_listings", []); }
   function saveMyListings(arr) { store.set("kr_my_listings", arr); }
-  function allListings() { return myListings().map(x => Object.assign({ mine: true }, x)).concat(LISTINGS); }
+  const B = () => window.BACKEND && window.BACKEND.enabled ? window.BACKEND : null;
+  function allListings() {
+    const be = B();
+    if (!be) return myListings().map(x => Object.assign({ mine: true }, x)).concat(LISTINGS);
+    const seen = new Set(), out = [];
+    be.mine.concat(be.live).forEach(l => { if (!seen.has(l.id)) { seen.add(l.id); out.push(l); } });
+    const samples = be.live.length < (SITE.showSamplesUntil ?? 10);
+    return samples ? out.concat(LISTINGS.map(x => Object.assign({ sample: true }, x))) : out;
+  }
   function getListing(id) { return allListings().find(l => l.id === id); }
 
   function title(l) {
@@ -160,8 +168,11 @@
   /* ---------- listing card ---------- */
   function card(l) {
     const isShort = shortlist().includes(l.id);
+    const stateBadge = l.db && l.state !== "approved" ? `<span class="badge st-${l.state}">${t("st_" + l.state)}</span>` : "";
     const badges = [
-      l.mine ? `<span class="badge mine">${t("your_listing")}</span>` : "",
+      stateBadge,
+      l.sample ? `<span class="badge sample">${t("sample_badge")}</span>` : "",
+      l.mine ? `<span class="badge mine">${l.db ? t("your_listing").replace(/\s*\(.*\)$/, "") : t("your_listing")}</span>` : "",
       l.featured ? `<span class="badge feat">${t("featured")}</span>` : "",
       (l.approval || []).includes("RERA") ? `<span class="badge">RERA</span>` : "",
       (l.approval || []).includes("DTCP") ? `<span class="badge">DTCP</span>` : "",
@@ -174,13 +185,13 @@
       (l.water || []).length ? `<span>💧 ${t("w_" + l.water[0])}</span>` : "",
       l.roadFt ? `<span>🛣 ${l.roadFt} ft</span>` : ""
     ].join("");
-    const photo = l.photos && l.photos[0] ? `<img src="${l.photos[0]}" alt="">` : art(l.type, l.id);
+    const photo = l.photos && l.photos[0] ? `<img src="${esc(l.photos[0])}" alt="" loading="lazy">` : art(l.type, l.id);
     return `<article class="card" data-id="${l.id}">
       <a class="card-media" href="property.html?id=${encodeURIComponent(l.id)}">${photo}<div class="badges">${badges}</div></a>
       <button class="heart ${isShort ? "on" : ""}" data-short="${l.id}" aria-label="${t("shortlist")}">♥</button>
       <div class="card-body">
         <div class="card-price"><strong>${money(l.price, l.purpose)}</strong>${l.purpose === "rent" ? `<small>${t("per_month")}</small>` : ""}<span class="rate">${rate(l)}</span></div>
-        <a class="card-title" href="property.html?id=${encodeURIComponent(l.id)}">${title(l)}</a>
+        <a class="card-title" href="property.html?id=${encodeURIComponent(l.id)}">${esc(title(l))}</a>
         ${l.project ? `<div class="card-project">${esc(l.project)}</div>` : ""}
         <div class="facts">${facts}</div>
         <p class="card-desc">${esc(describe(l))}</p>
@@ -198,6 +209,16 @@
   });
 
   /* ---------- header ---------- */
+  function accountHtml() {
+    const be = B();
+    if (be && be.user) {
+      const name = esc((be.profile && be.profile.full_name) || (be.user.email || "").split("@")[0]);
+      return `<div class="dd acct"><button class="dd-btn" type="button">👤 ${name} <span class="car">▾</span></button>
+        <div class="dd-menu" style="right:0;left:auto"><a href="dashboard.html">${t("dashboard")}</a>${be.isAdmin() ? `<a href="admin.html">🛡 ${t("admin")}</a>` : ""}<a href="#" data-signout>${t("sign_out")}</a></div></div>`;
+    }
+    if (be) return `<a class="link login-btn" href="login.html?next=${encodeURIComponent(location.pathname.split("/").pop() + location.search)}" title="${t("login")}">👤 <span class="lbl">${t("login")}</span></a>`;
+    return `<button type="button" class="link login-btn" title="${t("login")}">👤 <span class="lbl">${t("login")}</span></button>`;
+  }
   function renderHeader() {
     const el = document.getElementById("site-header"); if (!el) return;
     const dd = (label, items) => `<div class="dd"><button class="dd-btn" type="button">${t(label)} <span class="car">▾</span></button>
@@ -217,7 +238,7 @@
       <div class="hdr-right">
         <div class="themes" title="${t("theme")}">${THEMES.map(x => `<button type="button" class="theme-dot ${x.id === theme ? "on" : ""}" data-theme="${x.id}" title="${L(x.name)}" style="--a:${x.sw[0]};--b:${x.sw[1]}"></button>`).join("")}</div>
         <div class="langs"><button type="button" data-lang="en" class="${lang === "en" ? "on" : ""}">EN</button><button type="button" data-lang="ta" class="${lang === "ta" ? "on" : ""}">தமிழ்</button></div>
-        <button type="button" class="link login-btn" title="${t("login")}">👤 <span class="lbl">${t("login")}</span></button>
+        ${accountHtml()}
         <a class="btn post-btn" href="post.html">${t("post_free")} <span class="free">${t("free")}</span></a>
       </div>
     </div>`;
@@ -229,7 +250,8 @@
     });
     el.querySelectorAll(".theme-dot").forEach(b => b.onclick = () => setTheme(b.dataset.theme));
     el.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
-    el.querySelector(".login-btn").onclick = () => toast(t("login_soon"));
+    const lb = el.querySelector(".login-btn"); if (lb && !B()) lb.onclick = () => toast(t("login_soon"));
+    const so = el.querySelector("[data-signout]"); if (so) so.onclick = (e) => { e.preventDefault(); B().signOut(); };
   }
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".dd")) document.querySelectorAll(".dd.open").forEach(x => x.classList.remove("open"));
@@ -247,7 +269,7 @@
       <div><h4>${t("footer_company")}</h4><a href="premium.html">${t("nav_premium")}</a><a href="#" data-soon>${t("about")}</a><a href="mailto:${S.email}">${t("contact_us")}</a><a href="#" data-soon>${t("terms")}</a><a href="#" data-soon>${t("privacy")}</a>
         <p class="muted small">📞 ${S.phone}</p></div>
     </div>
-    <div class="container ftr-bottom"><span>© ${new Date().getFullYear()} ${L(S.brand)}. ${t("rights")}</span><span>${t("phase_note")}</span></div>`;
+    <div class="container ftr-bottom"><span>© ${new Date().getFullYear()} ${L(S.brand)}. ${t("rights")}</span><span>${window.BACKEND && window.BACKEND.enabled ? "" : t("phase_note")}</span></div>`;
     el.querySelectorAll("[data-soon]").forEach(a => a.onclick = (e) => { e.preventDefault(); toast(t("phase_note")); });
   }
 
@@ -262,8 +284,12 @@
   const qs = (k) => new URLSearchParams(location.search).get(k);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  window.KR = { store, t, L, get lang() { return lang; }, setLang, setTheme, THEMES, money, num, trim, CENT, SQM, loc, locName, km,
+  window.KR = { ready: Promise.resolve(), renderHeader, store, t, L, get lang() { return lang; }, setLang, setTheme, THEMES, money, num, trim, CENT, SQM, loc, locName, km,
     allListings, getListing, myListings, saveMyListings, title, rate, sizeLine, describe, art, card, shortlist, toast, qs, esc };
 
   document.addEventListener("DOMContentLoaded", () => { renderHeader(); renderFooter(); applyI18n(); });
+  document.addEventListener("kr:auth", () => {
+    renderHeader(); applyI18n(document.getElementById("site-header"));
+    if (window.BACKEND && window.BACKEND.error) toast(t("backend_error"));
+  });
 })();

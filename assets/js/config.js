@@ -22,6 +22,13 @@ window.SITE = {
   stampDutyPct:   7,
   registrationPct: 2,
 
+  // Supabase (Phase 2). Leave empty for demo mode.
+  // Paste the Project URL and the *anon public* key from
+  // Supabase → Project Settings → API. Never put the service_role key here.
+  supabase: { url: "", anonKey: "" },
+  // Sample listings stay visible until this many real listings are live
+  showSamplesUntil: 10,
+
   // Plans (Premium page). Free users get the first two poster templates.
   plans: { freePosts: 2, freeTemplates: 2, premiumPrice: 499 }
 };

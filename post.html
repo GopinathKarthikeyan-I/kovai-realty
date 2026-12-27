@@ -14,6 +14,7 @@
 <script src="assets/js/i18n.js"></script>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/backend.js"></script>
 </head>
 <body>
 <header id="site-header"></header>
@@ -21,6 +22,13 @@
   <h1 data-i18n="post_title">Post your property — free</h1>
   <p class="muted" data-i18n="post_sub"></p>
   <p class="note" id="limitNote" style="display:none"><span data-i18n="free_limit"></span> <a href="premium.html" data-i18n="nav_premium"></a></p>
+
+  <div class="panel" id="needLogin" style="display:none;text-align:center">
+    <div style="font-size:40px">🔐</div>
+    <h2 data-i18n="post_login_t"></h2>
+    <p class="muted" data-i18n="post_login_d"></p>
+    <a class="btn" href="login.html?next=post.html" data-i18n="login">Login / Register</a>
+  </div>
 
   <div class="mode-toggle" id="modeToggle">
     <button type="button" class="on" data-mode="quick">⚡ <span data-i18n="quick_post"></span></button>
@@ -128,9 +136,9 @@
 
   <div class="panel" id="done" style="display:none;text-align:center">
     <div style="font-size:44px">🎉</div>
-    <h2 data-i18n="posted_ok"></h2>
-    <p class="muted" data-i18n="posted_ok_sub"></p>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" id="viewMine" data-i18n="view_listing">View listing</a><button class="btn ghost" type="button" id="again" data-i18n="post_another">Post another</button></div>
+    <h2 id="doneTitle" data-i18n="posted_ok"></h2>
+    <p class="muted" id="doneSub" data-i18n="posted_ok_sub"></p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" id="viewMine" data-i18n="view_listing">View listing</a><a class="btn ghost" id="goDash" href="dashboard.html" style="display:none" data-i18n="go_dashboard"></a><button class="btn ghost" type="button" id="again" data-i18n="post_another">Post another</button></div>
   </div>
 
   <div class="panel mine-list" id="mine">

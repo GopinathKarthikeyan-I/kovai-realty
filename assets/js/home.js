@@ -95,5 +95,5 @@
       </a>`).join("");
   }
   window.onLangChange = render;
-  document.addEventListener("DOMContentLoaded", render);
+  document.addEventListener("DOMContentLoaded", () => KR.ready.then(render));
 })();

@@ -49,7 +49,22 @@ Open `index.html` in a browser, or serve the folder:
 python -m http.server 8000
 ```
 
+## Phase 2: accounts and database (Supabase)
+
+The site switches from demo mode to real accounts as soon as `assets/js/config.js` has the Supabase URL and key. See **[SETUP-SUPABASE.md](SETUP-SUPABASE.md)**.
+
+| Page | What it does |
+|---|---|
+| `login.html` | Google sign-in or a 6-digit email code, then name and WhatsApp on first sign-in |
+| `post.html` | Posts save to the database with photos and start as **Pending** |
+| `dashboard.html` | My listings with status and any rejection reason, mark as sold, delete, enquiries, profile |
+| `admin.html` | Admin only: approve, approve + verify, reject with a reason, verify / feature, sold; reports; set users to Premium |
+| `property.html` | The owner's number is revealed only to signed-in buyers (logged), and enquiries go to the owner |
+
+Database setup is in `supabase/schema.sql`. A keep-alive job is in `.github/workflows/keepalive.yml`.
+
 ## Roadmap
 
-- **Phase 2:** a real backend (e.g. Supabase) for login, public listings, photo uploads, admin approval of posts and enquiries delivered to the advertiser.
+- **Phase 2 (built, waiting for the Supabase project):** login, real posting with photos, admin approval, owner dashboard, protected owner numbers and enquiries.
+- **Phase 2b:** edit a listing, report a listing, email alerts for new enquiries, privacy policy page and consent checkbox.
 - **Phase 3:** premium or featured listings with payments, lead tracking and builder project pages.
