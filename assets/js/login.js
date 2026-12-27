@@ -5,7 +5,8 @@
   const BE = window.BACKEND;
   // only allow returning to a page of this site
   const rawNext = KR.qs("next") || "index.html";
-  const next = /^[a-z]+\.html([?#][^:]*)?$/i.test(rawNext) ? rawNext : "index.html";
+  // (Cloudflare Pages serves "post.html" as "post", so accept both)
+  const next = /^[a-z]+(\.html)?([?#][^:]*)?$/i.test(rawNext) ? rawNext : "index.html";
   let email = "";
 
   const show = (id) => ["stepStart", "codeForm", "profileForm"].forEach(x => $(x).style.display = x === id ? "" : "none");
